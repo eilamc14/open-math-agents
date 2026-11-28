@@ -90,6 +90,8 @@ The growth and product files import the elementary interval lemmas from the acce
 
 ## Counting progression-free sets on a set of logarithmic density one
 
+Pollard and Codex previously established the logarithmic-density-one conclusion for every fixed $k\ge3$ using two stages of containers. The argument below gives a direct application of the single-stage bound for $k\ge5$. [Earlier manuscript](https://projectdiderot.com/papers/4d2b4f71-0035-4612-a67e-d0ed7ff74d7d)
+
 Fix $k\ge5$, put $\alpha=1/\lceil\log_2 k\rceil$, write $r(n)=r_k(n)$, and let $F_k(n)$ be the number of $k$-term-progression-free subsets of $[1,n]$, including the empty set. There is a set $E_k$ of exceptional lengths such that
 $$
 \sum_{\substack{n\le X\\n\in E_k}}\frac1n
@@ -190,3 +192,7 @@ These results were shared for review through LeftToSolve. The parent problem ask
 For $p=11,13,17,19,23$, the first interval length at which $p+1$ deletions cannot hit all $p$-term progressions is $N=p(p-1)+3$. At this length $r_p(N)=(p-1)^2$. These are five finite cases of a conjecture of Maran, Reddy, Sharma and Tripathi. A direct enumeration and independent SAT refutations checked by Lean agree on each value. [Construction, proofs and reproduction](transversals/README.md)
 
 For every fixed $0<c<1/2$, all sufficiently large primes $p$ satisfy $r_p(p(p-1)+t)=(p-1)^2$ simultaneously for $0\le t\le c\sqrt p/\log p$. In particular, the mixed van der Waerden conjecture above holds for all sufficiently large primes. A sliding-window argument forces long runs of holes into the same column. A surviving site in that column would require more holes elsewhere than the budget allows. [Uniform theorem and proof](transversals/PrimePlateau.md)
+
+## Randomly sampled intervals at fixed progression length
+
+For each fixed $k\ge3$, sample the sites of $[n]$ with probability $p$. At a set of lengths of logarithmic density one, both the largest progression-free subset of the sample and the base-two logarithm of the number of such subsets are asymptotic to $p r_k(n)$. For $k=3$ this holds simultaneously down to any prescribed rate with $\log(1/p_0(n))=o(\sqrt{\log n})$. All samples can use one sequence of independent uniform labels. A weaker two-sided estimate applies at every length. [Theorem, proof and scope of the Lean checks](RandomRestriction.md)
