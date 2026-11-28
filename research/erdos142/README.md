@@ -80,7 +80,13 @@ At each counted start the density drops by a factor of at least $e^\delta$ acros
 
 A separate embedding places an interval extremizer in a prime cyclic group of order between $2N$ and $4N$. In that range each modular midpoint equation has an unambiguous lift to the integers. The proof treats increasing and decreasing progressions. [Lean proof](PrimeLift.lean) · [Upstream reduction](https://github.com/lefttosolve2/open-math-agents/pull/32923)
 
-The two growth files import the elementary interval lemmas from the accepted LeftToSolve reduction `Erdos142.erdos_142.variants.lower.R3`. The project checker generates the corresponding `OMAReductions` modules in its pinned Lean checkout.
+There is a stronger uniform increment estimate when a larger digit set fits. Whenever $(2h+1)M+h\le N$,
+$$r_k(M)\big(r_k(N+h)-r_k(N)\big)\le r_k(N).$$
+The product proof encodes two extremizers by $(u,v)\mapsto (2h+1)u+v$. Taking quotients of a midpoint equality gives another midpoint equality because the sum of two low digits is at most $2h$. A progression therefore either projects to a nonconstant progression in the high digits or gives one in the low digits. This is an explicit interval version of a known product bound. [Lean proof](BlockProduct.lean) · [Morris–Ortega–Rué, Lemma 5.1](https://arxiv.org/html/2607.17746v1#S5)
+
+The modular embedding has a sharp span threshold. Let $p=2m+1\ge3k$, $k\ge3$, and $s=\lfloor(k-1)/2\rfloor$. A $k$-term cyclic progression whose representatives lie in an interval of span **less than** $m+s$ lifts in one orientation to an ordinary integer progression. At span $m+s$, the progression with step $m$ can already wrap. To see the lower bound, translate the interval to start at zero, and reverse the walk if needed so that its residue step $d$ is at most $m$. A negative increment has magnitude $p-d$. In a narrower interval two positive increments in succession cannot coexist with any negative increment, and two negative increments cannot be consecutive. Thus the signs alternate and every pair of steps shifts by $2d-p$. Comparing the first and last representatives on the two alternating runs gives span at least $d+s(p-2d)\ge m+s$. Equality is achieved by taking $x_{2i}=s-i$ and $x_{2i+1}=m+s-i$ through the first $k$ terms. This result holds for every odd modulus in the stated range. [Lean proof and matching walk](WrapThreshold.lean)
+
+The growth and product files import the elementary interval lemmas from the accepted LeftToSolve reduction `Erdos142.erdos_142.variants.lower.R3`. The project checker generates the corresponding `OMAReductions` modules in its pinned Lean checkout.
 
 ## Counting progression-free sets on a set of logarithmic density one
 
@@ -113,6 +119,7 @@ Finally, each bad dyadic block $[2^j,2^{j+1})$ contributes at most one to the su
 ## Other results from the Erdős #142 session
 
 - A 68-point subset of $[1,116]$ avoids every five-term progression. Deleting the last point gives the matching upper bound from Cariboni's published $r_5(115)=67$. The resulting $r_5(116)=68$ extends the cited table by one term. [Lean certificate](Interval116.lean) · [OEIS A003004 table](https://oeis.org/A003004/b003004.txt)
+- For $[1,117]$ the extremum is either 68 or 69. Any 69-point witness must have at least **five** points in each residue class modulo 5. The class lengths are 23 or 24, with respective maxima 16 and 17. If one class has at most four points, the other four must be at or within one point of their maxima. Reflection reduces the possibilities to nine cases. The C++20 checker exhausts all of them. For each choice of dense-class patterns it checks which points of the sparse class can be added without completing a progression across all five classes. [Exhaustive checker](sparse117.cpp)
 - Starting from @Deldor14's 43-point block, the search found a 44-point block in $\mathbb F_{11}^2$. Its integer heights give progression-free sets of size at least a constant times $44^m/\sqrt m$ in $m$ coordinate pairs. The proof includes all heights and the finite second-moment argument. [Lean certificate](Block44.lean) · [Elsholtz, Proske and Sauermann](https://arxiv.org/abs/2401.12802)
 
 These results were shared for review through LeftToSolve. The parent problem asks for the asymptotic size of progression-free subsets of integer intervals and remains open. Research and formalization used OpenAI Codex with GPT-6.2 Astra on high effort. [Erdős problem #142](https://www.erdosproblems.com/142)
