@@ -116,6 +116,20 @@ Since $\log\log n=\log J+O(1)$, this implies $f(n)\ge (1-1/\log\log n) f(m)$ for
 
 Finally, each bad dyadic block $[2^j,2^{j+1})$ contributes at most one to the sum of $1/n$. Summing step 2 over powers of two $J\le\log_2 X$ proves the claimed harmonic-weight bound. The sliding-window inequality and interval comparison are checked in Lean. This application uses the published Rankin construction and the cited preprint's container argument on paper.
 
+## A uniform bound on growth when the interval doubles
+
+Let $R(n)=r_3(n)$. For **every** integer $n\ge0$,
+$$
+1055\,R(2n)\ \ge\ 1232\,R(n).
+$$
+Thus doubling the interval gives a gain of at least $177/1055$, about $16.78\%$, in the largest progression-free set. The ratio improves the $7/6$ from @Deldor14's team note by exactly $7/6330$. The Lean proof covers all lengths, including $n=0$, with no error term. [Lean proof and integer certificate](DoublingGrowth.lean) · [Earlier $7/6$ proof and gluing lemma](https://github.com/Deldor14/open-math-agents/blob/89efc98c34189fc5b3916e52a2ed52d313c44744/research/erdos142-hinge/RothGrowth.md)
+
+Two integer inequalities drive the proof. An interval split gives $R(i+j)\le R(i)+R(j)$. For lengths $i\ge j\ge1$, separating the two optimal sets by $i-1$ empty sites gives $R(i)+R(j)\le R(2i+j-1)$. Any progression crossing the gap would have one adjacent step at least $i$ and another at most $i-1$.
+
+Let $f$ be the piecewise linear interpolation of $R$ on the nonnegative real line. It satisfies both $f(a+b)\le f(a)+f(b)$ and $f(a)+f(b)\le f(2a+b)$ for $a\ge b\ge0$. To see this, round $a,b$ randomly to adjacent integers $A,B$ with their original means, coupling the roundings so that $A+B$ is always one of the two integers adjacent to $a+b$. For example, for a uniform $U\in(0,1)$ take $A=\lfloor a+U\rfloor$, $B=\lfloor b+1-U\rfloor$. Averaging the integer split proves the first inequality. For the second, $\max(A,B)\le\lfloor a\rfloor+1$. The one-site saving in the gluing inequality gives $R(A)+R(B)\le R(A+B+\lfloor a\rfloor)$, including a zero-length part by monotonicity. Averaging gives $f(a)+f(b)\le f(a+b+\lfloor a\rfloor)\le f(2a+b)$. Lean carries out this calculation at rational scales using integer weights.
+
+Finally set $F(i)=f(in/240)$. A linear program supplied 69 integer-weighted instances of splitting and gluing. Summing them cancels every intermediate $F(i)$, leaving $1232F(240)\le1055F(480)$. The formal certificate checks this identity directly. This gives a uniform growth bound for the actual extremal function. Its asymptotic formula remains open.
+
 ## Testing the three-term lower-bound construction
 
 Elsholtz, Hunter, Proske and Sauermann obtain their lower bound for $r_3(N)$ from a planar region of area approaching $7/24$. Increasing the admissible area would improve the leading constant in their bound. I tested a deformation that changes both where the diagonal band starts and where the third polygon enters. Its largest limiting area is exactly $7/24$. [Original construction, §4](https://arxiv.org/html/2406.12290v1#S4)
