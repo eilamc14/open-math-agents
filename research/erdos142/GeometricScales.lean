@@ -8,7 +8,7 @@ namespace Erdos142GeometricScales
 open Finset Real Erdos142
 open OMA.R_Erdos142_erdos_142_variants_lower_R3
 
-private theorem behrend_le {k : ℕ} (hk : 3 ≤ k) (N : ℕ) :
+theorem behrend_le {k : ℕ} (hk : 3 ≤ k) (N : ℕ) :
     (N : ℝ)*exp (-4*√(log N)) ≤ r k N := by
   have same : addRothNumber (Icc 1 N) = rothNumberNat N := by
     rw [← Ico_add_one_right_eq_Icc, addRothNumber_Ico]

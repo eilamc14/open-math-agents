@@ -179,6 +179,8 @@ To see what the test measures, fix an offset $u\in[0,1)^2$. The points $(p+u)/22
 
 Exactly **156** of the 176 points can be retained while satisfying the finite height condition. The lower certificate reconstructs integer heights and checks all 3,351 distinct-endpoint midpoint relations and 294 diagonal relations on its displayed set. For the upper bound, suppose at most 19 points are omitted. For every projection in an initial segment of the removal order, each endpoint pair untouched by earlier projections must contain an omitted vertex. The omitted points therefore cover a graph of endpoint pairs. Further omissions can be required on disjoint parallel lines outside this graph. Within a line, repeatedly discard points having no distinct endpoint pair. If any points remain, consider a maximum-height retained point in the remainder. Its endpoint pairs form a matching, so at least the minimum such degree in the remainder must be omitted. If the remainder has no retained point, the same lower bound holds. The checker exhausts the initial segments, pruning only when these vertex-cover and disjoint-line bounds exceed the budget. There are at least $113-19$ occupied projections, and every candidate prefix is eliminated by depth 16. Integrating the resulting bound over $u$ gives $|T|\le156/22^2=39/121$. [Height witness](Fiber22.py) · [Exhaustive upper bound](fiber22_upper.py)
 
+On the finer 44-grid, equality on all four parity cosets is impossible. This improves the area upper bound to $623/1936$. Intersecting a translate of the signed polygon with the cells gives areas approaching $0.269927797950\ldots$ under the same strict midpoint condition. The benchmark area for improving the planar construction lies between these bounds. [44-grid upper certificate](Fiber44.md) · [Lower construction and exact area](Fiber44Lower.md)
+
 ## Other results from the Erdős #142 session
 
 - A 68-point subset of $[1,116]$ avoids every five-term progression. Deleting the last point gives the matching upper bound from Cariboni's published $r_5(115)=67$. The resulting $r_5(116)=68$ extends the cited table by one term. [Lean certificate](Interval116.lean) · [OEIS A003004 table](https://oeis.org/A003004/b003004.txt)
@@ -196,3 +198,14 @@ For every fixed $0<c<1/2$, all sufficiently large primes $p$ satisfy $r_p(p(p-1)
 ## Randomly sampled intervals at fixed progression length
 
 For each fixed $k\ge3$, sample the sites of $[n]$ with probability $p$. At a set of lengths of logarithmic density one, both the largest progression-free subset of the sample and the base-two logarithm of the number of such subsets are asymptotic to $p r_k(n)$. For $k=3$ this holds simultaneously down to any prescribed rate with $\log(1/p_0(n))=o(\sqrt{\log n})$. All samples can use one sequence of independent uniform labels. A weaker two-sided estimate applies at every length. [Theorem, proof and scope of the Lean checks](RandomRestriction.md)
+
+## Growth on moving intervals of lengths
+
+For fixed $k\ge3$, the largest relative error in $r_k(\lfloor tn\rfloor)\approx t r_k(n)$ over $1\le t\le2$ tends to zero in harmonic mean on $[X,XY)$ as $Y$ grows, uniformly in $X$. The proof also gives a rate for growing dilation ranges. Up to absolute constants and an additive constant, the accumulated error over $[X,Z)$ equals the net change in the logarithm of the inverse extremal density. The absolute size of $r_k(n)$ is still unknown. [Moving-scale estimates and prior work](UniformGeometricScales.md)
+
+
+For $m\ge2$, exceeding $2r_3(m)$ at length $2m+2$ forces $r_3(m-1)=r_3(m)$ and $r_3(m+1)=r_3(m)+1$. [Lean endpoint theorem](EndpointJump.lean)
+
+## Constructions closed under digit permutations
+
+Among subsets of $[0,3^m)$ that contain every ternary digit permutation of each member, the greatest three-term-progression-free size is asymptotic to $2^m$. The proof constructs progressions with prescribed digit counts to bound the total size of all compatible digit families. For every fixed radix $b$, the corresponding exponential growth rate is $\lceil b/2\rceil$. [Ternary asymptotic and checks](digits/TernarySymmetry.md) · [General radix bound](digits/PermutationInvariant.md)

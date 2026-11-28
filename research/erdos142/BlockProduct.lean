@@ -9,15 +9,15 @@ namespace Erdos142BlockProduct
 
 open Finset Erdos142 OMA.R_Erdos142_erdos_142_variants_lower_R3
 
-/-- Extremal sets in two intervals give a progression-free set of product size. -/
-theorem r_mul_lower (k M N : ℕ) (hk : 3 ≤ k) :
-    r k M * r k N ≤ r k ((2 * N + 1) * M + N) := by
+/-- Place the first nonempty block at the beginning of the target interval. -/
+private theorem r_mul_lower_shifted (k M N : ℕ) (hk : 3 ≤ k) :
+    r k M * r k N ≤ r k ((2 * N + 1) * (M - 1) + N) := by
   have hk' : 1 < k := by omega
   obtain ⟨U, hU, hUf, hUcard⟩ := exists_maximizer hk' M
   obtain ⟨S, hS, hSf, hScard⟩ := exists_maximizer hk' N
   let B := 2 * N + 1
   have hB : 0 < B := by dsimp [B]; omega
-  let pack (p : ℕ × ℕ) := B * p.1 + p.2
+  let pack (p : ℕ × ℕ) := B * (p.1 - 1) + p.2
   let T := (U ×ˢ S).image pack
   have digit {v : ℕ} (hv : v ∈ S) : v ≤ N := (mem_Icc.mp (hS hv)).2
   have div_pack {u v : ℕ} (hv : v < B) : (B * u + v) / B = u := by
@@ -28,22 +28,27 @@ theorem r_mul_lower (k M N : ℕ) (hk : 3 ≤ k) :
     have := digit hv
     dsimp [B]
     omega
-  have recover {x : ℕ} (hx : x ∈ T) : x / B ∈ U ∧ x % B ∈ S := by
+  have recover {x : ℕ} (hx : x ∈ T) : x / B + 1 ∈ U ∧ x % B ∈ S := by
     obtain ⟨⟨u, v⟩, hp, rfl⟩ := mem_image.mp hx
     obtain ⟨hu, hv⟩ := mem_product.mp hp
-    exact ⟨(div_pack (digits_lt hv)).symm ▸ hu, (mod_pack (digits_lt hv)).symm ▸ hv⟩
+    have hu1 := (mem_Icc.mp (hU hu)).1
+    have shift : u - 1 + 1 = u := by omega
+    exact ⟨by rw [show pack (u, v) / B = u - 1 from div_pack (digits_lt hv), shift]; exact hu,
+      (mod_pack (digits_lt hv)).symm ▸ hv⟩
   have hcard : T.card = U.card * S.card := by
     rw [show T = (U ×ˢ S).image pack from rfl, card_image_of_injOn, card_product]
     rintro ⟨u, v⟩ hp ⟨u', v'⟩ hp' he
     have hv := digits_lt (mem_product.mp hp).2
     have hv' := digits_lt (mem_product.mp hp').2
-    change B * u + v = B * u' + v' at he
+    change B * (u - 1) + v = B * (u' - 1) + v' at he
     have hquot := congrArg (· / B) he
     have hrem := congrArg (· % B) he
     rw [div_pack hv, div_pack hv'] at hquot
     rw [mod_pack hv, mod_pack hv'] at hrem
-    exact Prod.ext hquot hrem
-  have hT : T ⊆ Icc 1 (B * M + N) := by
+    have hu := (mem_Icc.mp (hU (mem_product.mp hp).1)).1
+    have hu' := (mem_Icc.mp (hU (mem_product.mp hp').1)).1
+    exact Prod.ext (by omega) hrem
+  have hT : T ⊆ Icc 1 (B * (M - 1) + N) := by
     intro x hx
     obtain ⟨⟨u, v⟩, hp, rfl⟩ := mem_image.mp hx
     obtain ⟨hu, hv⟩ := mem_product.mp hp
@@ -51,14 +56,14 @@ theorem r_mul_lower (k M N : ℕ) (hk : 3 ≤ k) :
     have hv' := mem_Icc.mp (hS hv)
     apply mem_Icc.mpr
     exact ⟨by simpa [pack] using Nat.le_add_left_of_le hv'.1,
-      Nat.add_le_add (Nat.mul_le_mul_left B hu') hv'.2⟩
+      Nat.add_le_add (Nat.mul_le_mul_left B (Nat.sub_le_sub_right hu' 1)) hv'.2⟩
   have hTf : (T : Set ℕ).IsAPOfLengthFree k := by
     apply (apFree_iff hk').mpr
     rintro ⟨a, d, hd, terms⟩
     let x (i : ℕ) := a + i * d
     let q (i : ℕ) := x i / B
     let v (i : ℕ) := x i % B
-    have hmem {i : ℕ} (hi : i < k) : q i ∈ U ∧ v i ∈ S := recover (terms i hi)
+    have hmem {i : ℕ} (hi : i < k) : q i + 1 ∈ U ∧ v i ∈ S := recover (terms i hi)
     have split (i : ℕ) : B * q i + v i = x i := by
       dsimp [q, v]
       rw [Nat.add_comm]
@@ -113,9 +118,49 @@ theorem r_mul_lower (k M N : ℕ) (hk : 3 ≤ k) :
       have hvi : v i = v 0 + i * d := by omega
       exact hvi ▸ (hmem hi).2
     · exact (apFree_iff hk').mp hUf
-        ⟨q 0, step, by omega, fun i hi => affine i hi ▸ (hmem hi).1⟩
+        ⟨q 0 + 1, step, by omega, fun i hi => by
+          change q 0 + 1 + i * step ∈ U
+          simpa only [affine i hi, Nat.add_right_comm] using (hmem hi).1⟩
   rw [hUcard, hScard, ← hcard]
   exact card_le_r hT hTf
+
+/-- Extremal sets in two intervals give a progression-free set of product size. -/
+theorem r_mul_lower (k M N : ℕ) (hk : 3 ≤ k) :
+    r k M * r k N ≤ r k ((2 * N + 1) * M + N) :=
+  (r_mul_lower_shifted k M N hk).trans <|
+    r_mono (k := k) (by omega)
+      (Nat.add_le_add_right (Nat.mul_le_mul_left _ (Nat.sub_le _ _)) _)
+
+private theorem product_of_le (k M N : ℕ) (hk : 3 ≤ k) (hMN : M ≤ N) :
+    r k M * r k N ≤ 2 * r k (M * N) := by
+  have hk' : 1 < k := by omega
+  by_cases hM : M = 0
+  · subst M
+    obtain ⟨U, hU, _, hcard⟩ := exists_maximizer hk' 0
+    have hUempty : U = ∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro x hx
+      have := mem_Icc.mp (hU hx)
+      omega
+    simp [hcard, hUempty]
+  · have fit : (2 * N + 1) * (M - 1) + N ≤ 2 * (M * N) := by
+      obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hM
+      simp only [Nat.succ_sub_one, Nat.succ_mul, Nat.add_mul, one_mul]
+      rw [Nat.mul_comm m N]
+      omega
+    have upper := r_add_le (k := k) hk' (M * N) (M * N)
+    rw [← two_mul, ← two_mul] at upper
+    exact (r_mul_lower_shifted k M N hk).trans <|
+      (r_mono hk' fit).trans upper
+
+/-- At the product scale, two copies of the extremal cardinality dominate the
+product of the two smaller extremal cardinalities. -/
+theorem two_mul_product (k s t : ℕ) (hk : 3 ≤ k) :
+    r k s * r k t ≤ 2 * r k (s * t) := by
+  rcases le_total s t with h | h
+  · exact product_of_le k s t hk h
+  · simpa only [Nat.mul_comm t s, Nat.mul_comm (r k t) (r k s)] using
+      product_of_le k t s hk h
 
 /-- An extremizer at scale M controls the relative increase when extending
 an interval by h. The estimate holds for every length N satisfying fit. -/
