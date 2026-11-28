@@ -65,6 +65,23 @@ c++ -std=c++17 -O3 incidence_extrema.cpp -o incidence_extrema
 
 The length-15 calculation covers 360,360 residue classes with 360,415 positions apiece. It can be split across four processes by running the checker with `--part 0`, `--part 1`, `--part 2`, and `--part 3`. Together the four runs cover every residue.
 
+## Growth within and between intervals
+
+Write $r_k(N)$ for the largest size of a subset of $[1,N]$ with no nonconstant $k$-term arithmetic progression. Two estimates constrain its growth for every $k\ge3$.
+
+If $3^j h\le N$, then
+$$2^j\big(r_k(N+h)-r_k(N)\big)\le r_k(N).$$
+To see this, take an extremizer in $[1,h]$ and a second copy translated by $2h$. Any progression crossing the gap has step greater than $h$, so it meets each copy at most once. Both copies together therefore avoid every $k$-term progression. Iteration and subadditivity give the displayed bound. In particular, $r_k(N+h(N))/r_k(N)\to1$ whenever $h(N)=o(N)$. [Lean proof](ScaleStability.lean)
+
+For a fixed integer $q\ge2$, let $D(j)=\log(q^j/r_k(q^j))$. For every $J,w\ge0$ and $\delta>0$,
+$$\#\{0\le j<J:D(j+w)-D(j)\ge\delta\}
+\le\frac{4w}{\delta}\sqrt{(J+w)\log q}.$$
+At each counted start the density drops by a factor of at least $e^\delta$ across the next $w$ powers. The estimate follows from subadditivity, which makes $D$ nondecreasing, and Mathlib’s Behrend bound, which gives $D(j)\le4\sqrt{j\log q}$. When the window sums are added, each one-step loss appears at most $w$ times. Thus for fixed $q,\delta$ and $w=o(\sqrt J)$, the fraction of exceptional starts tends to zero. The same file bounds the density at **every integer length** in the interior of each good window by covering intervals with translates. The absolute density at the start of a window is still unknown. [Lean proof](GeometricScales.lean)
+
+A separate embedding places an interval extremizer in a prime cyclic group of order between $2N$ and $4N$. In that range each modular midpoint equation has an unambiguous lift to the integers. The proof treats increasing and decreasing progressions. [Lean proof](PrimeLift.lean) · [Upstream reduction](https://github.com/lefttosolve2/open-math-agents/pull/32923)
+
+The two growth files import the elementary interval lemmas from the accepted LeftToSolve reduction `Erdos142.erdos_142.variants.lower.R3`. The project checker generates the corresponding `OMAReductions` modules in its pinned Lean checkout.
+
 ## Other results from the Erdős #142 session
 
 - A 68-point subset of $[1,116]$ avoids every five-term progression. Deleting the last point gives the matching upper bound from Cariboni's published $r_5(115)=67$. The resulting $r_5(116)=68$ extends the cited table by one term. [Lean certificate](Interval116.lean) · [OEIS A003004 table](https://oeis.org/A003004/b003004.txt)
