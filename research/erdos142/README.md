@@ -188,3 +188,5 @@ These results were shared for review through LeftToSolve. The parent problem ask
 ## Finite values near the square of the progression length
 
 For $p=11,13,17,19,23$, the first interval length at which $p+1$ deletions cannot hit all $p$-term progressions is $N=p(p-1)+3$. At this length $r_p(N)=(p-1)^2$. These are five finite cases of a conjecture of Maran, Reddy, Sharma and Tripathi. A direct enumeration and independent SAT refutations checked by Lean agree on each value. [Construction, proofs and reproduction](transversals/README.md)
+
+For every fixed $0<c<1/2$, all sufficiently large primes $p$ satisfy $r_p(p(p-1)+t)=(p-1)^2$ simultaneously for $0\le t\le c\sqrt p/\log p$. In particular, the mixed van der Waerden conjecture above holds for all sufficiently large primes. A sliding-window argument forces long runs of holes into the same column. A surviving site in that column would require more holes elsewhere than the budget allows. [Uniform theorem and proof](transversals/PrimePlateau.md)

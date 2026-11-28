@@ -40,3 +40,5 @@ python encode.py 11 113 12
 cadical --lrat k11-n113-b12.cnf k11-n113-b12.lrat
 lean --run CheckLRAT.lean k11-n113-b12.cnf k11-n113-b12.lrat
 ```
+
+The same equality holds across a growing interval of offsets $t$ for all sufficiently large primes. [Uniform theorem and proof](PrimePlateau.md)
