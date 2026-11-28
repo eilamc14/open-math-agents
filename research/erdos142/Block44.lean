@@ -256,6 +256,84 @@ theorem progression_free_sqrt (m : ℕ) :
   push_cast
   nlinarith [sq_nonneg ((m.sqrt : ℤ)+1)]
 
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+/-- All residues except (4,2) are sums of two distinct digits. -/
+theorem restricted_pair_sums : ∀ v : Plane,
+    (∃ i j : Fin 44, i ≠ j ∧ point i + point j = v) ↔ v ≠ (4,2) := by
+  decide +kernel
+
+/-- A strict midpoint height on two layers. The common endpoint layer is
+indexed by s and the midpoint layer by t. When the layers differ, u is
+the carry between them, with sign determined by the midpoint layer. -/
+def LayerHeight {ι G : Type*} [AddCommGroup G] (digit : ι → G) (u : G)
+    (h : ι → Bool → ℝ) : Prop :=
+  ∀ i j k s t, digit i ≠ digit k →
+    digit i + digit k = digit j + digit j +
+      (if s = t then 0 else if t then u else -u) →
+    h j t + h j t < h i s + h k s
+
+/-- If the missing restricted sums contain no two elements differing by u,
+every point in the two layers is the midpoint of a pair of distinct points. -/
+theorem no_layer_height {ι G : Type*} [Fintype ι] [Nonempty ι] [AddCommGroup G]
+    (digit : ι → G) (u : G)
+    (cover : ∀ v : G, ∀ w ∈ ({u,-u} : Set G),
+      ∃ i k, digit i ≠ digit k ∧ (digit i+digit k=v ∨ digit i+digit k=v+w)) :
+    ¬ ∃ h, LayerHeight digit u h := by
+  classical
+  rintro ⟨h, hh⟩
+  obtain ⟨⟨j,t⟩, _, hmax⟩ := Finset.univ.exists_max_image
+    (fun p : ι × Bool => h p.1 p.2) Finset.univ_nonempty
+  have impossible (i k : ι) (s : Bool) (hi : h j t + h j t < h i s + h k s) : False := by
+    have h1 := hmax (i,s) (Finset.mem_univ _)
+    have h2 := hmax (k,s) (Finset.mem_univ _)
+    dsimp at h1 h2
+    linarith
+  let w := if t then u else -u
+  have hw : w ∈ ({u,-u} : Set G) := by cases t <;> simp [w]
+  obtain ⟨i,k,hik,hik' | hik'⟩ := cover (digit j+digit j) w hw
+  · exact impossible i k t (hh i j k t t hik (by simpa using hik'))
+  · exact impossible i k (!t) (hh i j k (!t) t hik (by cases t <;> simpa [w] using hik'))
+
+/-- An invertible additive change of basis and a translation of the 44 digits
+still leave exactly one missing restricted sum. Every nonzero carry is blocked. -/
+theorem affine_block_no_layer_height (A : Plane ≃+ Plane) (b u : Plane) (hu : u ≠ 0) :
+    ¬ ∃ h, LayerHeight (fun i => A (point i)+b) u h := by
+  apply no_layer_height
+  intro v w hw
+  have hw' : w ≠ 0 := by
+    rcases hw with he | he
+    · simpa [he] using hu
+    · have : w = -u := he
+      simpa [this] using hu
+  let missing := A (4,2)+b+b
+  have hit (z : Plane) (hz : z ≠ missing) :
+      ∃ i k, A (point i)+b ≠ A (point k)+b ∧ A (point i)+b+(A (point k)+b)=z := by
+    let v' := A.symm (z-(b+b))
+    have hv : v' ≠ (4,2) := by
+      intro e
+      have eq := congrArg A e
+      change A (A.symm (z-(b+b))) = A (4,2) at eq
+      rw [A.apply_symm_apply] at eq
+      apply hz
+      dsimp [missing]
+      rw [← eq]
+      abel
+    obtain ⟨i,k,hik,hs⟩ := (restricted_pair_sums v').mpr hv
+    refine ⟨i,k,fun e => hik (distinct_points _ _ (A.injective (add_right_cancel e))),?_⟩
+    calc
+      _ = A (point i+point k)+(b+b) := by rw [map_add]; abel
+      _ = z := by rw [hs]; dsimp [v']; simp
+  by_cases hv : v = missing
+  · have hshift : v+w ≠ missing := by
+      rw [← hv]
+      simpa using hw'
+    obtain ⟨i,k,ne,he⟩ := hit (v+w) hshift
+    exact ⟨i,k,ne,Or.inr he⟩
+  · obtain ⟨i,k,ne,he⟩ := hit v hv
+    exact ⟨i,k,ne,Or.inl he⟩
+
 end F11
 
 end MidpointBlock
