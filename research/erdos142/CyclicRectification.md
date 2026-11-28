@@ -20,6 +20,14 @@ For an odd prime $p\ge5$, every subset $S$ of size greater than $(p+1)/2$ contai
 
 Take $x$ whose canonical representative is least. No nonconstant integer progression supported on $S$ can have that least point as an interior term. Thus any universal rectifying mask has size at most $(p+1)/2$ for four terms. Taking the three consecutive terms centered at $x$ gives the same conclusion for three terms. The interval $[0,(p-1)/2]$ attains equality in both cases. The upper bound even holds if each residue is assigned a distinct integer by an arbitrary map and one requires every ordered cyclic progression to become an integer progression under that map. Choose $x$ of least assigned value in the same argument. Lean verifies the sharp canonical bound and its attainment for every odd modulus using ordered modular midpoint identities. [Lean four-term bound](rectifying/FourMask.lean)
 
+## An upper bound on five-term masks
+
+For primes $p>34$, every five-term rectifying mask $S$ satisfies $35|S|\le24p+341$. In particular the best limiting mask density lies between $7/12$ and $24/35$ (using lower and upper limits if necessary).
+
+Choose the integer $q$ nearest to $p/4$, so $4q=p+\sigma$ with $\sigma=\pm1$. For each translate $x$, sample the 35 residues $x+iq$ with $0\le i<35$. For indices $i=j+4t$ of the same residue class modulo four, the sampled points move by $\sigma$ as $t$ increases. At most $\lfloor(34-j)/4\rfloor$ starting translates put a cut in that unit-step walk. Summing over $j$ leaves at most 31 exceptional translates.
+
+On all other translates, an index progression $i,i+d,\ldots,i+4d$ has endpoint difference $\sigma d$ in canonical representatives. If $4\nmid d$ those endpoints cannot be joined by four equal integer increments. The sample positions belonging to a rectifying mask must therefore avoid all 114 such five-term index progressions. An exact finite check shows that at most 24 of the 35 positions can be kept and exhibits a local set of 24. Each residue occurs in 35 translates. Counting the exceptional translates with the trivial bound of 35 yields $35|S|\le24p+11\cdot31$. This bounds a universal mask, while a subset chosen specifically for an interval extremizer may be larger. [Exact finite certificate](rectifying/check_five_upper.py)
+
 ## From the mask to an all-scales bound
 
 Let $R=r_k(p)$ and $A$ be an interval extremizer. Denote by $m$ the number of its points in $[p-1-M,M]$. Choose a mask as above or its reflection $x\mapsto p-1-x$ with equal probabilities, and choose the retained parity uniformly. Every point survives with probability at least $1/2$, rising to at least $3/4$ throughout the middle interval. Consequently $4c_k(p)\ge2R+m$. [Lean mask averaging](rectifying/MaskCount.lean) · [Lean proof of cyclic freeness](rectifying/MaskFree.lean)
