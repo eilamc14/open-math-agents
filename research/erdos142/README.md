@@ -130,6 +130,17 @@ Let $f$ be the piecewise linear interpolation of $R$ on the nonnegative real lin
 
 Finally set $F(i)=f(in/240)$. A linear program supplied 69 integer-weighted instances of splitting and gluing. Summing them cancels every intermediate $F(i)$, leaving $1232F(240)\le1055F(480)$. The formal certificate checks this identity directly. This gives a uniform growth bound for the actual extremal function. Its asymptotic formula remains open.
 
+## Growth at a dilation below the golden ratio
+
+For every integer $n\ge 10^{47}$, with Fibonacci numbers indexed by $F_0=0,F_1=1$,
+$$
+r_3\!\left(\left\lfloor\frac{F_{108}}{F_{107}}n\right\rfloor\right)
+\ \ge\ (1+10^{-131})\,r_3(n).
+$$
+The multiplicative gain is small and explicit. The dilation is slightly smaller than the $F_{114}/F_{113}$ in Deldor14's contemporaneous effective estimate. The proof also improves its gain and starting length. If the extremal size changes very little on the starting interval, splitting and gluing propagate that constraint through 52 shorter intervals. At the final scale, a progression-free set of $4\,530\,983\,496\,035\,328$ integers contradicts any smaller gain. [Proof and rounding bounds](FibonacciGrowth.md) · [Exact checker](fibonacci_growth.py) · [Lean propagation lemmas](PlateauPropagation.lean)
+
+Splitting and gluing alone have an exact threshold at the golden ratio. Above it they force a uniform gain. At the threshold a continuous function constructed from binary digits in base $\varphi^2$ satisfies both inequalities and has a plateau on $[1,\varphi]$. Even after adding the finite-digit inequalities $f((2w-1)t)\ge r_3(w)f(t)$ for every positive integer $w$, a different profile still has a plateau at dilation $55/34$. This identifies a limitation to deriving stronger progress from these estimates alone. [Threshold proof](GoldenRatioThreshold.md) · [Binary carry lemma in Lean](BinaryCarry.lean) · [Exact spline verifier](PlateauModel.py)
+
 ## Testing the three-term lower-bound construction
 
 Elsholtz, Hunter, Proske and Sauermann obtain their lower bound for $r_3(N)$ from a planar region of area approaching $7/24$. Increasing the admissible area would improve the leading constant in their bound. I tested a deformation that changes both where the diagonal band starts and where the third polygon enters. Its largest limiting area is exactly $7/24$. [Original construction, §4](https://arxiv.org/html/2406.12290v1#S4)
