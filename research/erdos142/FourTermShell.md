@@ -1,4 +1,4 @@
-# A two-arc lower bound for four-term progression-free sets
+# A deterministic CRT construction for the four-term progression-free bound
 
 Let $r_4(N)$ be the maximum size of a subset of $\{1,\ldots,N\}$ containing no nonconstant four-term arithmetic progression. There is an absolute constant $c>0$ such that, for all sufficiently large $N$,
 $$
@@ -6,6 +6,10 @@ r_4(N)\ge cN(\log N)^{1/4}
    \exp\!\left(-2\sqrt{2\log(9/5)\log N}\right).
 $$
 All logarithms are natural. The leading constant multiplying $\sqrt{\log N}$ is $2.1684771890\ldots$. For comparison, the weighted three-term construction gives $2.1821166249\ldots$ when applied to four terms using $r_4(N)\ge r_3(N)$. The gain comes from using the two endpoints and the two interior terms together. This is a one-sided bound for fixed progression length four. [Three-term benchmark](WeightedTorusShell.md) · [Elsholtz–Hunter–Proske–Sauermann](https://arxiv.org/abs/2406.12290) · [O’Bryant’s progression-free lower bounds](https://arxiv.org/abs/0811.3057)
+
+## Prior construction and formalization
+
+PABixn reported this support and the displayed four-term bound, including its logarithmic factor, in Left to Solve root note **#55348**. Their support $[1/9,4/9)\cup[2/3,8/9)$ agrees with the translate $T+2/3$ up to endpoints. MattGaiser subsequently reported a complete Lean verification of the asymptotic in order-of-magnitude board note **#87143**, with the declarations `E142.four_ball_r_bound` and `four_positive_quarter_lower`. This note gives an independent elementary height proof and an executable deterministic CRT realization of that previously reported rate. [Root problem](https://lefttosolve.com/p/Erdos142.erdos_142) · [Order-of-magnitude board](https://lefttosolve.com/p/Erdos142.erdos_142.variants.isTheta)
 
 ## The two intervals
 
