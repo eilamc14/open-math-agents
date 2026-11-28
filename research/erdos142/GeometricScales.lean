@@ -59,16 +59,13 @@ private theorem loss_properties {k q : ℕ} (hk : 3 ≤ k) (hq : 2 ≤ q) :
     simpa [loss] using (neg_nonneg.mpr (log_nonpos (by positivity) upper))
   exact ⟨monotone_nat_of_le_succ mono, start, bound⟩
 
-/-- Count the starting exponents whose density falls by a factor of at least
-exp(δ) over a window of w successive powers. With J starting points, the
-exceptional fraction goes to zero whenever w = o(√J) for fixed q and δ. -/
-theorem exceptional_windows {k q : ℕ} (hk : 3 ≤ k) (hq : 2 ≤ q)
+/-- A sliding-window counting bound independent of the density estimate
+used at the largest scale. Each one-step increase is counted at most w times. -/
+theorem sliding_windows (D : ℕ → ℝ) (mono : Monotone D) (start : 0 ≤ D 0)
     (J w : ℕ) (δ : ℝ) :
-    δ * ((range J).filter (fun j => δ ≤ loss k q (j+w) - loss k q j)).card ≤
-      (w : ℝ) * (4 * √(((J+w : ℕ) : ℝ) * log q)) := by
+    δ * ((range J).filter (fun j => δ ≤ D (j+w) - D j)).card ≤
+      (w : ℝ) * D (J+w) := by
   classical
-  obtain ⟨mono, start, bound⟩ := loss_properties hk hq
-  let D := loss k q
   have step (t : ℕ) : (∑ j ∈ range J, (D (j+t+1)-D (j+t))) = D (J+t)-D t := by
     simpa [Nat.succ_add] using sum_range_sub (fun j => D (j+t)) J
   have mass (t : ℕ) (ht : t ≤ w) :
@@ -87,7 +84,7 @@ theorem exceptional_windows {k q : ℕ} (hk : 3 ≤ k) (hq : 2 ≤ q)
           ring
         _ = (∑ j ∈ range J, (D (j+t)-D j)) + (D (J+t)-D t) := by
           rw [sum_add_distrib, step]
-        _ ≤ _ := by push_cast; dsimp [D] at *; linarith
+        _ ≤ _ := by push_cast; linarith
   let bad := (range J).filter (fun j => δ ≤ D (j+w) - D j)
   calc
     δ * (bad.card : ℝ) = ∑ _j ∈ bad, δ := by simp [mul_comm]
@@ -96,7 +93,18 @@ theorem exceptional_windows {k q : ℕ} (hk : 3 ≤ k) (hq : 2 ≤ q)
       sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
         (fun j _ _ => sub_nonneg.mpr (mono (Nat.le_add_right _ _)))
     _ ≤ (w : ℝ)*D (J+w) := mass w le_rfl
-    _ ≤ _ := mul_le_mul_of_nonneg_left (bound _) (by positivity)
+
+/-- Count the starting exponents whose density falls by a factor of at least
+exp(δ) over a window of w successive powers. With J starting points, the
+exceptional fraction goes to zero whenever w = o(√J) for fixed q and δ. -/
+theorem exceptional_windows {k q : ℕ} (hk : 3 ≤ k) (hq : 2 ≤ q)
+    (J w : ℕ) (δ : ℝ) :
+    δ * ((range J).filter (fun j => δ ≤ loss k q (j+w) - loss k q j)).card ≤
+      (w : ℝ) * (4 * √(((J+w : ℕ) : ℝ) * log q)) := by
+  classical
+  obtain ⟨mono, start, bound⟩ := loss_properties hk hq
+  exact (sliding_windows _ mono start J w δ).trans
+    (mul_le_mul_of_nonneg_left (bound _) (by positivity))
 
 /-- Cover a large interval with translates of a smaller one, losing at most
 one final interval. This comparison holds at arbitrary integer lengths. -/

@@ -82,6 +82,34 @@ A separate embedding places an interval extremizer in a prime cyclic group of or
 
 The two growth files import the elementary interval lemmas from the accepted LeftToSolve reduction `Erdos142.erdos_142.variants.lower.R3`. The project checker generates the corresponding `OMAReductions` modules in its pinned Lean checkout.
 
+## Counting progression-free sets on a set of logarithmic density one
+
+Fix $k\ge5$, put $\alpha=1/\lceil\log_2 k\rceil$, write $r(n)=r_k(n)$, and let $F_k(n)$ be the number of $k$-term-progression-free subsets of $[1,n]$, including the empty set. There is a set $E_k$ of exceptional lengths such that
+$$
+\sum_{\substack{n\le X\\n\in E_k}}\frac1n
+= O_k\!\left((\log X)^{2\alpha}\log\log X\right),
+\qquad
+\log_2 F_k(n)=(1+o(1))r_k(n)\quad(n\to\infty,\ n\notin E_k).
+$$
+In particular, $E_k$ has logarithmic density zero. Here and throughout the proof, unmarked logarithms are natural. The theorem relates two combinatorial quantities. Determining how large either one is as an explicit function of $n$ is a further question.
+
+Morris, Ortega and Rué proved the counting asymptotic along an infinite sequence and a constant-factor bound on the exponent for every length. The argument below strengthens the size of the sequence by identifying when their proof of the sharp estimate applies. Balogh, Liu and Sharifzadeh previously used density comparisons on selected scales in the same counting problem. [Morris–Ortega–Rué, Theorems 1.3 and 1.4 and §4](https://arxiv.org/html/2607.17746v1#S4) · [Balogh–Liu–Sharifzadeh, §3](https://arxiv.org/html/1605.03172)
+
+**1. Bound the total loss in density.** Set $f(n)=r(n)/n$ and $D(j)=-\log f(2^j)$. The partition of $[1,2n]$ into two intervals of length $n$ gives $r(2n)\le2r(n)$, so $D$ is nonnegative and nondecreasing. Rankin's construction gives $f(n)\ge\exp(-C_k(\log n)^\alpha)$ for sufficiently large $n$ and a constant $C_k>0$. Consequently $D(j)=O_k((1+j)^\alpha)$, with $\alpha\le 1/3$. [Rankin-type lower bound with explicit dependence on progression length](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v18i1p59/pdf)
+
+**2. Count the exceptional blocks.** For large $J$ a power of two, consider $J\le j<2J$. Fix $L>4k(C_k+1)$ and choose $A>0$ so $A\log 2>L(2\log 2)^\alpha$. Set $W=\lceil A J^\alpha\rceil$, $H=\lceil\log_2 J\rceil$, $a=2^{j-W}$, $b=2^{j+1+H}$, and $\eta=1/(10\log(2J))$. Call the exponent $j$ bad when $D(j+1+H)-D(j-W)>\eta$. In the sum of these differences over all $j$, each nonnegative one-step increase of $D$ occurs at most $W+H+1$ times. The sum is therefore $O_k((W+H+1)J^\alpha)=O_k(J^{2\alpha})$. There are at most $O_k(J^{2\alpha}\log J)$ bad exponents in this range. The abstract finite inequality is the theorem `sliding_windows`. [Lean proof](GeometricScales.lean)
+
+**3. Transfer to all integer lengths in a good block.** Fix $2^j\le n<2^{j+1}$ and put $m=\lfloor n\exp(-L(\log n)^\alpha)\rfloor$. Uniformly for $J\le j<2J$, we have $a/m=O(1/J)$ and $n/b\le1/J$. Indeed $W\log 2-L(2J\log 2)^\alpha$ grows at least as a positive multiple of $J^\alpha$, and rounding $m$ costs at most one. Covering an interval of length $t$ by $\lceil t/s\rceil$ intervals of length at most $s$ gives $f(t)\le(1+s/t)f(s)$. Applying this to $(t,s)=(m,a)$ and $(b,n)$ yields, for a good $j$,
+$$
+\frac{f(m)}{f(n)}\le (1+a/m)(1+n/b)\frac{f(a)}{f(b)}
+\le (1+O(1/J))\exp(\eta).
+$$
+Since $\log\log n=\log J+O(1)$, this implies $f(n)\ge (1-1/\log\log n) f(m)$ for all sufficiently large $J$. Using $n\exp(-L(\log n)^\alpha)$ itself as the denominator of the small-scale density only decreases its value.
+
+**4. Apply the counting theorem at each good length.** Apply Proposition 4.1 of Morris–Ortega–Rué at this individual $n$, with $\ell=m$, $\delta=8/\log\log n$, and $q=\exp(-L(\log n)^\alpha/(4k))$. Step 3 gives their condition (9). For condition (10), $(\log n)\delta^{-2}(m/n)^{1/(2k)}=o(q)$, and $n\gg m\gg1/\delta\gg1$. Their Theorem 3.6 applies since eventually $0<q\le1/(8k^2)$. As in their proof of Theorem 2.6, the containers have size at most $(1+\delta)r(n)$ and the logarithm of their number is $O_k(q n\log n)=o(r(n))$, using $L/(4k)>C_k$ in step 1. This gives the upper estimate for $\log_2 F_k(n)$. All $2^{r(n)}$ subsets of one extremizer supply the lower estimate. [Pointwise supersaturation and container bounds, §4](https://arxiv.org/html/2607.17746v1#S4)
+
+Finally, each bad dyadic block $[2^j,2^{j+1})$ contributes at most one to the sum of $1/n$. Summing step 2 over powers of two $J\le\log_2 X$ proves the claimed harmonic-weight bound. The sliding-window inequality and interval comparison are checked in Lean. This application uses the published Rankin construction and the cited preprint's container argument on paper.
+
 ## Other results from the Erdős #142 session
 
 - A 68-point subset of $[1,116]$ avoids every five-term progression. Deleting the last point gives the matching upper bound from Cariboni's published $r_5(115)=67$. The resulting $r_5(116)=68$ extends the cited table by one term. [Lean certificate](Interval116.lean) · [OEIS A003004 table](https://oeis.org/A003004/b003004.txt)
