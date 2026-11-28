@@ -1,0 +1,29 @@
+# Combining the finite counting lemmas for the prime-cyclic reduction
+
+In [fork PR #90](https://github.com/dwilfand-sys/open-math-agents/pull/90), dwilfand-sys proved the alteration and double-counting bound for a finite uniform hypergraph. In [fork PR #91](https://github.com/dwilfand-sys/open-math-agents/pull/91), the same contributor removed the binomial coefficients. Together they imply that for $m$ vertices, $E$ distinct $k$-edges, independence number at most $R$, and $k\le t\le m$,
+$$
+(t-R)m^k\le t^k E.
+$$
+Here natural subtraction truncates at zero. For $R>0$ and $k\le2R\le m$, choose $t=2R$ and cancel $R$ to obtain
+$$
+m^k\le2^k R^{k-1}E.
+$$
+In particular $m^k>2^k R^{k-1}p$ guarantees more than $p$ distinct edges. The project-local Lean proof checks this specialization and the inequality comparing distinct progression point sets with the ordered progressions representing them. It takes the combined incidence inequality as a hypothesis. [Lean source](PrimeCountPower.lean)
+
+For prime $p\ge k$, take the vertices to be $S\subseteq\mathbb Z/p\mathbb Z$ and the edges to be the distinct point sets of nonzero-step $k$-term progressions inside $S$. The bound $R=r_k(p)$ for independent sets is valid. Indeed the integer representatives in $[1,p]$ of any independent set cannot contain an ordinary progression, since reduction modulo $p$ would give a nonzero-step progression of $k$ distinct residues. Ordered progressions in the reduction count include a representative of every edge.
+
+To see the quantitative connection, suppose one has an independently established interval bound $r_k(p)\le C p\exp(-c(\log p)^\eta)$ with $c,\eta>0$. Take any $0<c'<(k-1)c/k$. If $m>p\exp(-c'(\log p)^\eta)$, then for sufficiently large $p$, both $m\ge2R$ and $m^k>2^kR^{k-1}p$ hold. The lower bound $k\le2R$ holds for $p\ge k$ since every $(k-1)$-set contains no $k$-term progression. Increasing the threshold's leading constant covers the finitely many remaining primes. This proves the counting hypothesis of the proposed reduction from an independent interval estimate. Using that same reduction to justify its own input would be circular. The two finite counting results isolate exactly where quantitative information about progression-free sets enters. [Upstream reduction #32923](https://github.com/lefttosolve2/open-math-agents/pull/32923)
+
+## Using an interval shorter than the modulus
+
+Classical Varnavides averaging gives a second way to use an interval estimate. For $2\le k\le M\le p$, put
+$$
+L=\sum_{d=1}^{\lfloor(M-1)/(k-1)\rfloor}(M-(k-1)d),
+$$
+and let $E_*$ count ordered nonzero-step progressions in $S$. Counting the affine copies of $[M]$ in the prime group gives the exact inequality
+$$
+L E_*\ge(p-1)(M m-p r_k(M)).
+$$
+In each of the $p(p-1)$ maps $i\mapsto a+bi$, $b\ne0$, the pullback of $S$ has at least its size minus $r_k(M)$ positive-step progressions, by deleting one vertex for each such progression. The total pullback size is $M(p-1)m$. For each fixed positive-step index progression and each fixed ordered nonzero-step target progression there is exactly one map between them, since its slope is the quotient of the two steps. The project-local Lean proof checks the two finite incidence identities. [Lean affine counts](PrimeAffineAverage.lean)
+
+In particular, $m/p>r_k(M)/M+L/[M(p-1)]$ implies $E_*>p$. For an interval-density estimate $r_k(M)/M\le C\exp(-c(\log M)^\eta)$ with $0<\eta<1$, one may take $M=\lfloor p^\theta\rfloor$ with any fixed $0<\theta<1$. Since $L\le M^2$, the extra threshold is $O(p^{\theta-1})$. Any $c'<c\theta^\eta$ then suffices in the cyclic bound for all sufficiently large primes. The finite incidence identities are formalized and the conclusions about the stretched exponential are ordinary mathematical deductions.
