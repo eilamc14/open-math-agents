@@ -116,6 +116,20 @@ Since $\log\log n=\log J+O(1)$, this implies $f(n)\ge (1-1/\log\log n) f(m)$ for
 
 Finally, each bad dyadic block $[2^j,2^{j+1})$ contributes at most one to the sum of $1/n$. Summing step 2 over powers of two $J\le\log_2 X$ proves the claimed harmonic-weight bound. The sliding-window inequality and interval comparison are checked in Lean. This application uses the published Rankin construction and the cited preprint's container argument on paper.
 
+## Testing the three-term lower-bound construction
+
+Elsholtz, Hunter, Proske and Sauermann obtain their lower bound for $r_3(N)$ from a planar region of area approaching $7/24$. Increasing the admissible area would improve the leading constant in their bound. I tested a deformation that changes both where the diagonal band starts and where the third polygon enters. Its largest limiting area is exactly $7/24$. [Original construction, §4](https://arxiv.org/html/2406.12290v1#S4)
+
+Let $s=a+b$ in the unit square, $1/2\le t\le3/4$, $t+1/2\le v\le3/2$, and $U=(1+t+v)/2$. Ignoring boundaries of area zero and taking the separation gaps down to zero, the three pieces are
+
+- $a\ge1/2$, with $t\le s\le t+1/2$;
+- $a\ge1/2$, $b\le1/2$, with $t+1/2\le s\le U$;
+- $a\le1/2$, $b\ge1/2$, $2a+b\ge3/2$, with $v\le s\le U$.
+
+To compute the areas, change coordinates to $(a,s)$, whose Jacobian has absolute value one. The width of the first slice is $\min(s,1)-1/2$. On the upper bands the other two widths are $(3/2-s)_+$ and $\min(s-1,3/2-s)_+$, respectively, where $x_+=\max(x,0)$. Set $d=t-1/2$ and $h=v-t-1/2$. When $h=0$, integration gives
+$$A(d,0)=\frac7{24}-\frac32(d-1/6)^2.$$
+Until $v$ reaches $5/4$, the additional area is $(1/4-2d)h-3h^2/4$. After that point the area is nonincreasing in $h$. Maximizing gives $7/24$, attained at $t=2/3$, $v=7/6$, precisely the original cutoffs. Lean verifies the global bound and attainment for the integrated slice formula, including truncation of $U$ at $3/2$. An independent rational polygon-clipping calculation agreed with the formula on 925 parameter pairs. Other polygon shapes and height functions remain available. [Lean proof](TorusArea.lean) · [Polygon check](torus_area_check.py)
+
 ## Other results from the Erdős #142 session
 
 - A 68-point subset of $[1,116]$ avoids every five-term progression. Deleting the last point gives the matching upper bound from Cariboni's published $r_5(115)=67$. The resulting $r_5(116)=68$ extends the cited table by one term. [Lean certificate](Interval116.lean) · [OEIS A003004 table](https://oeis.org/A003004/b003004.txt)
