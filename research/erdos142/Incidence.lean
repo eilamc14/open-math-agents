@@ -138,10 +138,10 @@ private lemma odd_split (s N x : ℕ) :
   dsimp [f]
   omega
 
-private lemma quotient_span {s N x y : ℕ} (hs : 0 < s) (hxy : x ≤ y)
-    (hy : 2*y ≤ N) (eq : count (2*s) N x = count (2*s) N y) :
+private lemma quotient_of_le {s N x y : ℕ} (hs : 0 < s) (hxy : x ≤ y)
+    (hy : 2*y ≤ N) (eq : count (2*s) N y ≤ count (2*s) N x) :
     y/s ≤ x/s+s := by
-  rw [odd_split, odd_split, right_slot (le_refl s) hs (by omega),
+  rw [odd_split, odd_split, right_slot (x:=x) (le_refl s) hs (by omega),
     right_slot (le_refl s) hs hy] at eq
   have sum_bound := Finset.sum_le_sum (s := range s) (f := fun i => pair N i (2*s-i) x)
     (g := fun i => pair N i (2*s-i) y + 1) (fun i hi => by
@@ -150,6 +150,10 @@ private lemma quotient_span {s N x y : ℕ} (hs : 0 < s) (hxy : x ≤ y)
   simp only [sum_add_distrib, sum_const, card_range, smul_eq_mul, mul_one] at sum_bound
   omega
 
+
+private lemma quotient_span {s N x y : ℕ} (hs : 0 < s) (hxy : x ≤ y)
+    (hy : 2*y ≤ N) (eq : count (2*s) N x = count (2*s) N y) :
+    y/s ≤ x/s+s := quotient_of_le hs hxy hy eq.ge
 
 /-- Every level of the incidence count in the left half occupies at most s(s+1) points. -/
 private lemma half_card (s N v : ℕ) (hs : 0 < s) :
@@ -572,6 +576,17 @@ theorem witness_13 :
       81325, 81326, 81327, 81328, 81329, 81330, 81336, 81337} (by decide +kernel) (by decide +kernel)
 
 
+
+/-- An interval attaining multiplicity 44 for fifteen-term progressions. -/
+theorem witness_15 :
+    44 ≤ ((range (1807033+1)).filter fun x => count 14 1807033 x = 1303900).card := by
+  exact lower_witness (s := 7)
+    {795216, 795217, 795223, 795224, 795225, 795228, 795229, 795230, 795231,
+      795232, 795233, 795235, 795236, 795237, 795238, 795239, 795244, 795245,
+      795246, 795247, 795254, 795255, 1011778, 1011779, 1011786, 1011787, 1011788,
+      1011789, 1011794, 1011795, 1011796, 1011797, 1011798, 1011800, 1011801, 1011802,
+      1011803, 1011804, 1011805, 1011808, 1011809, 1011810, 1011816, 1011817} (by decide +kernel) (by decide +kernel)
+
 /-- Process the profile from left to right. Each position receives the first color
 whose previous value is strictly smaller. -/
 def scan {B : ℕ} (f : ℕ → ℤ) (start : ℕ) (n : ℕ) (last : Vector ℤ B) : Bool :=
@@ -660,5 +675,277 @@ theorem exact_upper_7 (N v : ℕ) :
   apply small_upper 3 60 7 (by decide) (by decide) _ _ N v
   · intro b hb hb'; interval_cases b <;> decide
   · decide +kernel
+
+
+/-- A maximizing point on the left half lies within s(s+1) places of the
+center, independently of the period and the span. -/
+theorem central_near_max {s : ℕ} (hs : 0 < s) (N : ℕ) :
+    ∃ x, 2*x ≤ N ∧ N < 2*(x+s*(s+1)) ∧ count (2*s) N x = maximum (2*s) N := by
+  obtain ⟨u,hu,he⟩ := maximum_attained (2*s) N
+  have exists_left : ∃ x, 2*x ≤ N ∧ count (2*s) N x = maximum (2*s) N := by
+    by_cases h : 2*u ≤ N
+    · exact ⟨u,h,he⟩
+    · exact ⟨N-u, by omega, (count_reflect hu _).trans he⟩
+  obtain ⟨x,hx,hm⟩ := exists_left
+  have cmp : count (2*s) N (N/2) ≤ count (2*s) N x := by
+    rw [hm]
+    exact le_sup (f := count (2*s) N) (mem_range.mpr (by omega))
+  have quot := quotient_of_le hs (show x ≤ N/2 by omega) (by omega) cmp
+  have upper : N/2 < (x/s+s+1)*s := (Nat.div_lt_iff_lt_mul hs).mp (by omega)
+  have prod : (x/s+s+1)*s = x/s*s+s*(s+1) := by ring
+  have delta := Nat.div_mul_le_self x s
+  exact ⟨x,hx,by omega,hm⟩
+private theorem long_side {a b N x : ℕ} (hb : 0 < b)
+    (enough : a*(N-x) ≤ b*x) : (N-x)/b ≤ cap N a x := by
+  by_cases ha : a=0
+  · simp only [cap,ha,if_true]
+    exact (Nat.div_le_self ..).trans (Nat.sub_le ..)
+  · rw [cap, if_neg ha, Nat.le_div_iff_mul_le (Nat.pos_of_ne_zero ha)]
+    apply Nat.le_of_mul_le_mul_left _ hb
+    calc
+      b*((N-x)/b*a) = ((N-x)/b*b)*a := by ring
+      _ ≤ (N-x)*a := Nat.mul_le_mul_right a (Nat.div_mul_le_self _ _)
+      _ ≤ b*x := by simpa [Nat.mul_comm] using enough
+
+private def center_formula (s N x : ℕ) : ℕ :=
+  x/s + ∑ i ∈ range s, ((N-x)/(2*s-i)+x/(2*s-i))
+
+private theorem center_eq {s N x L : ℕ} (hs : 0 < s) (big : 2*s*L ≤ N)
+    (left : 2*x ≤ N) (near : N < 2*(x+L)) : count (2*s) N x = center_formula s N x := by
+  rw [odd_split, right_slot (le_refl s) hs left, center_formula]
+  congr 1
+  apply sum_congr rfl
+  intro i hi
+  have hi' := mem_range.mp hi
+  let b := 2*s-i
+  have hb : 0 < b := by dsimp [b]; omega
+  have eqb : i+b = 2*s := by dsimp [b]; omega
+  have mul1 := Nat.mul_le_mul_right N (show i+1 ≤ s by omega)
+  have mul2 := Nat.mul_le_mul_left s near.le
+  have room : i*(N-x) ≤ b*x := by
+    have hsub : N-x+x=N := Nat.sub_add_cancel (by omega)
+    nlinarith [congrArg (i*·) hsub, congrArg (·*x) eqb]
+  change pair N i b x = _
+  rw [pair_formula (by dsimp [b]; omega) hb left]
+  exact min_eq_right (Nat.add_le_add_right (long_side hb room) _)
+
+def oddGain (s L : ℕ) : ℕ := L/s + ∑ i ∈ range s, (L/(2*s-i)+L/(2*s-i))
+
+private theorem center_shift {s N x L : ℕ} (dvd : ∀ b, s ≤ b → b ≤ 2*s → b ∣ L)
+    (hx : x ≤ N) : center_formula s (N+2*L) (x+L) = center_formula s N x + oddGain s L := by
+  have ds := dvd s (le_refl _) (by omega)
+  unfold center_formula oddGain
+  rw [show N+2*L-(x+L)=N-x+L by omega, Nat.add_div_of_dvd_left ds]
+  have h : (∑ i ∈ range s, ((N-x+L)/(2*s-i)+(x+L)/(2*s-i))) =
+      (∑ i ∈ range s, ((N-x)/(2*s-i)+x/(2*s-i))) +
+      ∑ i ∈ range s, (L/(2*s-i)+L/(2*s-i)) := by
+    rw [← sum_add_distrib]
+    apply sum_congr rfl
+    intro i hi
+    have := mem_range.mp hi
+    have db := dvd (2*s-i) (by omega) (by omega)
+    rw [Nat.add_div_of_dvd_left db, Nat.add_div_of_dvd_left db]
+    omega
+  omega
+
+/-- For odd lengths the period formula holds from the explicit span 2s²(s+1) onward. -/
+theorem effective_odd_period {s L : ℕ} (hs : 0 < s) 
+    (dvd : ∀ b, s ≤ b → b ≤ 2*s → b ∣ L) (N : ℕ) (big : 2*s*(s*(s+1)) ≤ N) :
+    maximum (2*s) (N+2*L) = maximum (2*s) N + oddGain s L := by
+  have shift (x : ℕ) (left : 2*x ≤ N) (near : N < 2*(x+s*(s+1))) :
+      count (2*s) (N+2*L) (x+L) = count (2*s) N x + oddGain s L := by
+    rw [center_eq (L:=s*(s+1)) hs (by omega) (by omega) (by omega), center_eq hs big left near]
+    exact center_shift dvd (by omega)
+  apply le_antisymm
+  · obtain ⟨y, left, near, eq⟩ := central_near_max hs (N+2*L)
+    have enough : 2*(s*(s+1)) ≤ N := by nlinarith [Nat.mul_le_mul_right (2*(s*(s+1))) hs]
+    let x := y-L
+    have e : x+L=y := by dsimp [x]; omega
+    have h := shift x (by omega) (by omega)
+    rw [e,eq] at h
+    have bound : count (2*s) N x ≤ maximum (2*s) N :=
+      le_sup (f := count (2*s) N) (mem_range.mpr (by omega))
+    omega
+  · obtain ⟨x,left,near,eq⟩ := central_near_max hs N
+    rw [← eq, ← shift x left near]
+    exact le_sup (f := count (2*s) (N+2*L)) (mem_range.mpr (by omega))
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+private theorem five_initial : ∀ n : Fin 24, 5 ≤ n.val →
+    maximum 4 (n.val+24) = maximum 4 n.val + 20 := by decide +kernel
+
+/-- For five-term progressions, the period holds from interval length 6. -/
+theorem five_from_span_five {N : ℕ} (hn : 5 ≤ N) :
+    maximum 4 (N+24) = maximum 4 N + 20 := by
+  by_cases large : 24 ≤ N
+  · apply effective_odd_period (s:=2) (L:=12) (by decide) _ N large
+    intro b hb hb'; interval_cases b <;> decide
+  · exact five_initial ⟨N,by omega⟩ hn
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 50000000 in
+private theorem seven_initial : ∀ n : Fin 72, 9 ≤ n.val →
+    maximum 6 (n.val+120) = maximum 6 n.val + 94 := by decide +kernel
+
+/-- For seven-term progressions, the period holds from interval length 10. -/
+theorem seven_from_span_nine {N : ℕ} (hn : 9 ≤ N) :
+    maximum 6 (N+120) = maximum 6 N + 94 := by
+  by_cases large : 72 ≤ N
+  · apply effective_odd_period (s:=3) (L:=60) (by decide) _ N large
+    intro b hb hb'; interval_cases b <;> decide
+  · exact seven_initial ⟨N,by omega⟩ hn
+
+/-- Both starting lengths are best possible for the indicated periods. -/
+theorem preceding_exceptions :
+    maximum 4 (4+24) ≠ maximum 4 4 + 20 ∧ maximum 6 (8+120) ≠ maximum 6 8 + 94 := by
+  decide +kernel
+
+
+private lemma even_split (s N x : ℕ) :
+    count (2*s+1) N x = ∑ i ∈ range (s+1), pair N i (2*s+1-i) x := by
+  let f (i : ℕ) := slot N i (2*s+1-i) x
+  change ∑ i ∈ range (2*s+1+1), f i = _
+  rw [show 2*s+1+1 = (s+1)+(s+1) by omega, sum_range_add,
+    ← sum_range_reflect (fun i => f (s+1+i)) (s+1)]
+  simp only [pair,sum_add_distrib]
+  congr 1
+  apply sum_congr rfl
+  intro i hi
+  have := mem_range.mp hi
+  unfold f
+  congr 1 <;> omega
+/-- The maximum on the left half is represented within L of the center. -/
+private theorem even_central_max {s L : ℕ} (hL : 0 < L)
+    (dvd : ∀ b, s+1 ≤ b → b ≤ 2*s+1 → b ∣ L) (N : ℕ) :
+    ∃ x, 2*x ≤ N ∧ N < 2*(x+L) ∧ count (2*s+1) N x = maximum (2*s+1) N := by
+  let H := (range (N/2+1)).filter fun x => count (2*s+1) N x = maximum (2*s+1) N
+  obtain ⟨u,hu,he⟩ := maximum_attained (2*s+1) N
+  have nonempty : H.Nonempty := by
+    by_cases h : 2*u ≤ N
+    · exact ⟨u, mem_filter.mpr ⟨mem_range.mpr (by omega),he⟩⟩
+    · exact ⟨N-u, mem_filter.mpr ⟨mem_range.mpr (by omega), (count_reflect hu _).trans he⟩⟩
+  let x := H.max' nonempty
+  obtain ⟨hx, hm⟩ := mem_filter.mp (H.max'_mem nonempty)
+  have hx' := mem_range.mp hx
+  refine ⟨x, by omega, ?_, hm⟩
+  by_contra! far
+  have mono : count (2*s+1) N x ≤ count (2*s+1) N (x+L) := by
+    rw [even_split, even_split]
+    apply sum_le_sum
+    intro i hi
+    have := mem_range.mp hi
+    have db := dvd (2*s+1-i) (by omega) (by omega)
+    have e : carry (2*s+1-i) N (x+L) = carry (2*s+1-i) N x := by
+      simp [carry, Nat.add_mod x L, Nat.mod_eq_zero_of_dvd db]
+    have h := corrected_pair_mono (N:=N) (a:=i) (b:=2*s+1-i) (by omega) (by omega)
+      (show x ≤ x+L by omega) far
+    omega
+  have hi : x+L ∈ H := by
+    apply mem_filter.mpr
+    refine ⟨mem_range.mpr (by omega), le_antisymm ?_ (hm ▸ mono)⟩
+    exact le_sup (f := count (2*s+1) N) (mem_range.mpr (by omega))
+  have := H.le_max' (x+L) hi
+  change x+L ≤ x at this
+  omega
+
+
+private def evenFormula (s N x : ℕ) : ℕ :=
+  ∑ i ∈ range (s+1), ((N-x)/(2*s+1-i)+x/(2*s+1-i))
+
+private theorem even_center_eq {s N x L : ℕ} (big : 2*(2*s+1)*L ≤ N)
+    (left : 2*x ≤ N) (near : N < 2*(x+L)) : count (2*s+1) N x = evenFormula s N x := by
+  rw [even_split, evenFormula]
+  apply sum_congr rfl
+  intro i hi
+  have hi' := mem_range.mp hi
+  let b := 2*s+1-i
+  have hb : 0 < b := by dsimp [b]; omega
+  have eqb : i+b=2*s+1 := by dsimp [b]; omega
+  have mul1 := Nat.mul_le_mul_right N (show 2*i+1 ≤ 2*s+1 by omega)
+  have mul2 := Nat.mul_le_mul_left (2*s+1) near.le
+  have room : i*(N-x) ≤ b*x := by
+    have hsub : N-x+x=N := Nat.sub_add_cancel (by omega)
+    nlinarith [congrArg (i*·) hsub, congrArg (·*x) eqb]
+  change pair N i b x = _
+  rw [pair_formula (by dsimp [b]; omega) hb left]
+  exact min_eq_right (Nat.add_le_add_right (long_side hb room) _)
+
+def evenGain (s L : ℕ) : ℕ := ∑ i ∈ range (s+1), (L/(2*s+1-i)+L/(2*s+1-i))
+
+private theorem even_shift {s N x L : ℕ} (dvd : ∀ b, s+1 ≤ b → b ≤ 2*s+1 → b ∣ L)
+    (hx : x ≤ N) : evenFormula s (N+2*L) (x+L) = evenFormula s N x + evenGain s L := by
+  unfold evenFormula evenGain
+  rw [show N+2*L-(x+L)=N-x+L by omega, ← sum_add_distrib]
+  apply sum_congr rfl
+  intro i hi
+  have := mem_range.mp hi
+  have db := dvd (2*s+1-i) (by omega) (by omega)
+  rw [Nat.add_div_of_dvd_left db, Nat.add_div_of_dvd_left db]
+  omega
+/-- For even lengths k=2s+2, the period formula holds from span 2(k−1)L onward. -/
+theorem effective_even_period {s L : ℕ} (hL : 0 < L)
+    (dvd : ∀ b, s+1 ≤ b → b ≤ 2*s+1 → b ∣ L) (N : ℕ) (big : 2*(2*s+1)*L ≤ N) :
+    maximum (2*s+1) (N+2*L) = maximum (2*s+1) N + evenGain s L := by
+  have shift (x : ℕ) (left : 2*x ≤ N) (near : N < 2*(x+L)) :
+      count (2*s+1) (N+2*L) (x+L) = count (2*s+1) N x + evenGain s L := by
+    rw [even_center_eq (L:=L) (by omega) (by omega) (by omega), even_center_eq big left near]
+    exact even_shift dvd (by omega)
+  apply le_antisymm
+  · obtain ⟨y, left, near, eq⟩ := even_central_max hL dvd (N+2*L)
+    have enough : 2*L ≤ N := by nlinarith [Nat.zero_le (s*L)]
+    let x := y-L
+    have e : x+L=y := by dsimp [x]; omega
+    have h := shift x (by omega) (by omega)
+    rw [e,eq] at h
+    have bound : count (2*s+1) N x ≤ maximum (2*s+1) N :=
+      le_sup (f := count (2*s+1) N) (mem_range.mpr (by omega))
+    omega
+  · obtain ⟨x,left,near,eq⟩ := even_central_max hL dvd N
+    rw [← eq, ← shift x left near]
+    exact le_sup (f := count (2*s+1) (N+2*L)) (mem_range.mpr (by omega))
+
+/-- Evaluate the largest incidence using a number of candidate points
+depending only on the odd progression length, even for enormous spans. -/
+def bandMaximum (s N : ℕ) : ℕ :=
+  (range (s*(s+1))).sup (fun j => count (2*s) N (N/2-j))
+
+theorem maximum_eq_band {s : ℕ} (hs : 0 < s) (N : ℕ) :
+    maximum (2*s) N = bandMaximum s N := by
+  apply le_antisymm
+  · obtain ⟨x,left,near,eq⟩ := central_near_max hs N
+    have bound : N/2-x ∈ range (s*(s+1)) := mem_range.mpr (by omega)
+    have h := le_sup (f := fun j => count (2*s) N (N/2-j)) bound
+    simpa only [bandMaximum, show N/2-(N/2-x)=x by omega, eq] using h
+  · apply Finset.sup_le
+    intro j _
+    exact le_sup (f := count (2*s) N) (mem_range.mpr (by omega))
+
+/-- Finite checks over the central band certify any proposed starting span
+below the uniform cutoff. -/
+theorem odd_start_of_check {s L start : ℕ} (hs : 0 < s)
+    (dvd : ∀ b, s ≤ b → b ≤ 2*s → b ∣ L)
+    (check : ∀ n : Fin (2*s*(s*(s+1))), start ≤ n.val →
+      bandMaximum s (n.val+2*L) = bandMaximum s n.val + oddGain s L)
+    {N : ℕ} (hn : start ≤ N) :
+    maximum (2*s) (N+2*L) = maximum (2*s) N + oddGain s L := by
+  by_cases h : 2*s*(s*(s+1)) ≤ N
+  · exact effective_odd_period hs dvd N h
+  · rw [maximum_eq_band hs, maximum_eq_band hs]
+    exact check ⟨N,by omega⟩ hn
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 50000000 in
+/-- Length nine has period 1680 and gain 1276 from interval length 25. -/
+theorem nine_from_span_24 {N : ℕ} (hn : 24 ≤ N) :
+    maximum 8 (N+1680) = maximum 8 N + 1276 := by
+  apply odd_start_of_check (s:=4) (L:=840) (start:=24) (by decide) _ _ hn
+  · intro b hb hb'; interval_cases b <;> decide
+  · decide +kernel
+
+theorem nine_preceding_exception :
+    maximum 8 (23+1680) ≠ maximum 8 23 + 1276 := by
+  rw [maximum_eq_band (s:=4) (by decide), maximum_eq_band (s:=4) (by decide)]
+  decide +kernel
 
 end APIncidence

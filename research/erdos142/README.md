@@ -14,7 +14,13 @@ $$M(N+2L)=M(N)+G,\qquad G=\sum_{i=0}^{K}\frac{L}{\max(i,K-i)}.$$
 
 To see why, move $x$ to $x+L$ in the larger interval. At each position $i$, the maximum permissible step grows by at least $L/\max(i,K-i)$. Thus $M(N+2L)\ge M(N)+G$.
 
-For the other direction, consider a maximizing point and its reflection $N-x$. At a fixed position, the longer side of the progression bounds the sum of the two counts by $N/\max(i,K-i)$. Reflection preserves total incidence. Summing gives $2L M(N)\le NG$. The nonnegative integer $NG-2L M(N)$ is nonincreasing on each residue class modulo $2L$. Each of those finitely many sequences eventually stabilizes, proving the formula. It gives a shift of 24 with gain 20 for $k=5$, and a shift of 120 with gain 94 for $k=7$.
+For the other direction, consider a maximizing point and its reflection $N-x$. At a fixed position, the longer side of the progression bounds the sum of the two counts by $N/\max(i,K-i)$. Reflection preserves total incidence. Summing gives $2L M(N)\le NG$. The nonnegative integer $NG-2L M(N)$ is nonincreasing on each residue class modulo $2L$. Each of those finitely many sequences eventually stabilizes, proving the formula. For odd lengths $k=2s+1$, the same increment holds whenever $N\ge 2s^2(s+1)$. A left-half maximizer lies fewer than $s(s+1)$ positions from the center by the position-pair argument below. In this band the longer side determines every off-center slot once the span reaches the stated bound. Increasing both sides by $L$ then gives the exact increment at the maximizing points in both intervals.
+
+For even lengths the formula holds by span $2(k-1)L$. A maximizing point can be moved into the last $L$ positions of the left half without decreasing its incidence. In that band the longer side again determines each slot.
+
+A finite check below the odd-length threshold gives the *earliest* starts for the authors’ examples. For $k=5$ the shift of 24 adds 20 for every interval length from 6 onward. For $k=7$ the shift of 120 adds 94 for every interval length from 10 onward. The preceding interval lengths, 5 and 9, each fail their respective formula.
+
+Choosing $L=\operatorname{lcm}(s,\ldots,2s)$, the earliest interval lengths for $k=3,5,7,9,11,13,15$ are respectively **1, 6, 10, 25, 33, 62, 70**. To compute them it suffices to check at most $s(s+1)$ central points at each candidate span. The Python program prints the period, gain and first interval length using exact integer arithmetic. [Reproduce the period table](period_onsets.py)
 
 ## How many points can tie?
 
@@ -34,6 +40,7 @@ Let $f(k)$ be the largest size of an equal-incidence set over all finite interva
 | 9 | 20 | 1,402 | 1,033 |
 | 11 | 26 | 10,209 | 7,477 |
 | 13 | 38 | 142,028 | 102,885 |
+| 15 | 44 | 1,807,034 | 1,303,900 |
 
 The upper bounds come from a finite coloring. For each $b=s+1,\ldots,2s$, adding the indicator $[x\bmod b>N\bmod b]$ makes the contribution of the corresponding position pair nondecreasing. Indeed, after this correction the pair equals $\lfloor N/b\rfloor$ plus the smaller of zero and the difference between the two side bounds of the shorter-position slot. That difference is nondecreasing. Consequently the integer profile
 
@@ -45,7 +52,7 @@ For each residue of $N$ the checker partitions that entire finite profile into s
 
 ## Verification
 
-Lean 4.33.1 checks both general theorems, the reduction to finite colorings, every lower-bound example, and the full upper bounds for lengths 3, 5 and 7. The C++17 program constructs and checks every required coloring for all six rows. It also verifies each example independently from the positions of its points. Both files use exact integer arithmetic. [Lean proofs](Incidence.lean) · [Exhaustive checker](incidence_extrema.cpp)
+Lean 4.33.1 checks both general theorems, the reduction to finite colorings, every lower-bound example, and the full upper bounds for lengths 3, 5 and 7. The C++17 program constructs and checks every required coloring for all seven rows. It also verifies each example independently from the positions of its points. Both files use exact integer arithmetic. [Lean proofs](Incidence.lean) · [Exhaustive checker](incidence_extrema.cpp)
 
 The checked environment used Lean 4.33.1 and the project’s [pinned formal-conjectures revision](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53). From that checkout, use `lake env lean -DwarningAsError=true /path/to/Incidence.lean` to reproduce the Lean check.
 
@@ -55,6 +62,8 @@ From the directory containing the C++ checker, run
 c++ -std=c++17 -O3 incidence_extrema.cpp -o incidence_extrema
 ./incidence_extrema
 ```
+
+The length-15 calculation covers 360,360 residue classes with 360,415 positions apiece. It can be split across four processes by running the checker with `--part 0`, `--part 1`, `--part 2`, and `--part 3`. Together the four runs cover every residue.
 
 ## Other results from the Erdős #142 session
 

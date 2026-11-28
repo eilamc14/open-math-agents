@@ -9,6 +9,7 @@
 #include <iostream>
 #include <numeric>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 struct Certificate {
@@ -26,7 +27,10 @@ const std::vector<Certificate> certificates{
     {4, 10, 1401, 1033, {585, 588, 589, 590, 591, 592, 593, 594, 598, 599}},
     {5, 13, 10208, 7477, {4446, 4447, 4448, 4452, 4453, 4454, 4455, 4457, 4458, 4459, 4462, 4463, 4469}},
     {6, 19, 142027, 102885, {60690, 60691, 60697, 60698, 60699, 60700, 60701, 60702, 60703,
-                              60704, 60705, 60706, 60707, 60708, 60709, 60716, 60717, 60718, 60719}}
+                              60704, 60705, 60706, 60707, 60708, 60709, 60716, 60717, 60718, 60719}},
+    {7, 22, 1807033, 1303900, {795216, 795217, 795223, 795224, 795225, 795228, 795229, 795230,
+                               795231, 795232, 795233, 795235, 795236, 795237, 795238, 795239,
+                               795244, 795245, 795246, 795247, 795254, 795255}}
 };
 
 int incidence(int s, int span, int x) {
@@ -55,7 +59,7 @@ void checkWitness(const Certificate& c) {
             throw std::logic_error("invalid incidence witness");
 }
 
-void checkColoring(const Certificate& c) {
+void checkColoring(const Certificate& c, int firstResidue, int stride) {
     const int s = c.halfLength;
     int period = s;
     for (int b = s + 1; b <= 2 * s; ++b)
@@ -64,7 +68,7 @@ void checkColoring(const Certificate& c) {
     std::vector<int> middle(width), profile(width), last(c.halfBound);
     for (int x = 0; x < width; ++x)
         middle[x] = x / s;
-    for (int residue = 0; residue < period; ++residue) {
+    for (int residue = firstResidue; residue < period; residue += stride) {
         profile = middle;
         for (int b = s + 1; b <= 2 * s; ++b) {
             const int remainder = residue % b;
@@ -83,14 +87,26 @@ void checkColoring(const Certificate& c) {
             *color = value;
         }
     }
-    std::cout << "k=" << 2 * s + 1 << "  maximum equal-incidence multiplicity="
+    std::cout << "k=" << 2 * s + 1 << "  certified multiplicity="
               << 2 * c.halfBound << "  moduli=" << period << "  positions per residue="
               << width << "  witness interval length=" << c.span + 1 << '\n';
 }
 
-int main() {
+int main(int argc, char** argv) {
+    int firstResidue = 0;
+    int stride = 1;
+    if (argc != 1) {
+        if (argc != 3 || std::string(argv[1]) != "--part" ||
+            std::string(argv[2]).size() != 1 || argv[2][0] < '0' || argv[2][0] > '3') {
+            std::cerr << "Usage: incidence_extrema [--part 0|1|2|3]\n";
+            return 2;
+        }
+        firstResidue = argv[2][0] - '0';
+        stride = 4;
+        std::cout << "Checking residue classes congruent to " << firstResidue << " modulo four.\n";
+    }
     for (const auto& c : certificates) {
         checkWitness(c);
-        checkColoring(c);
+        checkColoring(c, firstResidue, stride);
     }
 }
