@@ -178,12 +178,11 @@ private lemma half_card (s N v : ℕ) (hs : 0 < s) :
     simpa [len] using bound
   · simp [Finset.not_nonempty_iff_eq_empty.mp hn]
 
-/-- Ahmed–Dybizbański–Snevily Conjecture 2, for nondegenerate odd lengths
-k = 2s+1 ≥ 3. Every incidence fiber has size at most (k²−1)/2. -/
-theorem odd_fiber_bound (s N v : ℕ) (hs : 0 < s) :
-    ((range (N+1)).filter fun x => count (2*s) N x = v).card ≤ 2*s*(s+1) := by
-  let H := (range (N/2+1)).filter fun x => count (2*s) N x = v
-  have sub : ((range (N+1)).filter fun x => count (2*s) N x = v) ⊆
+private theorem mirror_card (K N v B : ℕ)
+    (hh : ((range (N/2+1)).filter fun x => count K N x = v).card ≤ B) :
+    ((range (N+1)).filter fun x => count K N x = v).card ≤ 2*B := by
+  let H := (range (N/2+1)).filter fun x => count K N x = v
+  have sub : ((range (N+1)).filter fun x => count K N x = v) ⊆
       H ∪ H.image (N-·) := by
     intro x hx
     obtain ⟨hx, eq⟩ := mem_filter.mp hx
@@ -195,10 +194,16 @@ theorem odd_fiber_bound (s N v : ℕ) (hs : 0 < s) :
       refine ⟨N-x, mem_filter.mpr ⟨mem_range.mpr (by omega), ?_⟩, by omega⟩
       exact (count_reflect hxn _).trans eq
   have h := (card_le_card sub).trans (card_union_le ..)
-  have hh : H.card ≤ s*(s+1) := half_card s N v hs
   have hi : (H.image (N-·)).card ≤ H.card := card_image_le
-  nlinarith
+  change H.card ≤ B at hh
+  omega
 
+
+/-- Ahmed–Dybizbański–Snevily Conjecture 2, for nondegenerate odd lengths
+k = 2s+1 ≥ 3. Every incidence fiber has size at most (k²−1)/2. -/
+theorem odd_fiber_bound (s N v : ℕ) (hs : 0 < s) :
+    ((range (N+1)).filter fun x => count (2*s) N x = v).card ≤ 2*s*(s+1) := by
+  simpa [Nat.mul_assoc] using mirror_card (2*s) N v (s*(s+1)) (half_card s N v hs)
 
 /-- The maximum point-incidence in the interval from 0 to N. -/
 def maximum (K N : ℕ) : ℕ := (range (N+1)).sup (count K N)
@@ -374,5 +379,286 @@ theorem length_seven : ∃ B, ∀ N ≥ B, maximum 6 (N+120) = maximum 6 N + 94 
   apply eventual_maximum 6 60 (by decide) (by decide)
   intro a ha hb
   interval_cases a <;> decide
+
+
+/-- The floor-sum carry for a complementary pair of positions. -/
+def carry (b N x : ℕ) : ℕ := if N%b < x%b then 1 else 0
+
+/-- A residue-dependent lower-order correction to the middle position. -/
+def profile (s N x : ℕ) : ℤ :=
+  (↑(x/s) : ℤ) - ↑(∑ i ∈ range s, carry (2*s-i) N x)
+
+private lemma carry_sum {b N x : ℕ} (hb : 0 < b) (hx : x ≤ N) :
+    x/b + (N-x)/b + carry b N x = N/b := by
+  have eq : x+(N-x) = N := by omega
+  by_cases wrap : b ≤ x%b + (N-x)%b
+  · have h := Nat.add_div_eq_of_le_mod_add_mod wrap hb
+    have m := Nat.add_mod_add_of_le_add_mod wrap
+    rw [eq] at h m
+    have rem := Nat.mod_lt (N-x) hb
+    simp [carry, show N%b < x%b by omega, h]
+  · have h := Nat.add_div_eq_of_add_mod_lt (Nat.lt_of_not_ge wrap)
+    have m := Nat.add_mod_of_add_mod_lt (Nat.lt_of_not_ge wrap)
+    rw [eq] at h m
+    simp [carry, show ¬N%b < x%b by omega, h]
+
+/-- Adding back the carry makes a pair's contribution nondecreasing on the left half. -/
+private lemma corrected_pair_mono {N a b x y : ℕ} (hab : a ≤ b) (hb : 0 < b)
+    (hxy : x ≤ y) (hy : 2*y ≤ N) :
+    pair N a b x + carry b N x ≤ pair N a b y + carry b N y := by
+  rw [pair_formula hab hb (by omega), pair_formula hab hb hy]
+  have inc : cap N a x ≤ cap N a y := by
+    unfold cap
+    split_ifs <;> simp_all [Nat.div_le_div_right hxy]
+  have dec : (N-y)/b ≤ (N-x)/b := Nat.div_le_div_right (by omega)
+  have cx := carry_sum (b:=b) (x:=x) (N:=N) hb (by omega)
+  have cy := carry_sum (b:=b) (x:=y) (N:=N) hb (by omega)
+  omega
+
+/-- On any equal-incidence fiber in the left half the profile is nonincreasing. -/
+theorem profile_antitone_on_fiber {s N x y : ℕ} (hs : 0 < s) (hxy : x ≤ y)
+    (hy : 2*y ≤ N) (eq : count (2*s) N x = count (2*s) N y) :
+    profile s N y ≤ profile s N x := by
+  rw [odd_split, odd_split, right_slot (le_refl s) hs (by omega),
+    right_slot (le_refl s) hs hy] at eq
+  have h := Finset.sum_le_sum (s:=range s)
+    (f:=fun i => pair N i (2*s-i) x + carry (2*s-i) N x)
+    (g:=fun i => pair N i (2*s-i) y + carry (2*s-i) N y)
+    (fun i hi => by
+      have := mem_range.mp hi
+      exact corrected_pair_mono (by omega) (by omega) hxy hy)
+  simp only [sum_add_distrib] at h
+  unfold profile
+  omega
+
+/-- Replacing the span by a residue modulo a common multiple preserves
+the profile. Shifting the point by a multiple adds the same constant at
+every position. -/
+theorem profile_reduce {s L : ℕ} (dvd : ∀ b, s ≤ b → b ≤ 2*s → b ∣ L)
+    (N x t : ℕ) :
+    profile s N (L*t+x) = profile s (N%L) x + ↑((L*t)/s) := by
+  have d : s ∣ L*t := dvd_mul_of_dvd_left (dvd s (le_refl _) (by omega)) _
+  unfold profile
+  rw [Nat.add_div_of_dvd_right d]
+  have eq : (∑ i ∈ range s, carry (2*s-i) N (L*t+x)) =
+      ∑ i ∈ range s, carry (2*s-i) (N%L) x := by
+    apply sum_congr rfl
+    intro i hi
+    have hi' := mem_range.mp hi
+    have db := dvd (2*s-i) (by omega) (by omega)
+    have dm : 2*s-i ∣ L*t := dvd_mul_of_dvd_left db _
+    simp [carry, Nat.mod_mod_of_dvd N db, Nat.add_mod (L*t) x, Nat.mod_eq_zero_of_dvd dm]
+  rw [eq]
+  omega
+
+
+/-- Width of the finite segment needed to represent all left-half fibers,
+after shifting their smallest element into the first period. -/
+def width (s L : ℕ) : ℕ := L+s*(s+1)-1
+
+/-- A coloring certificate partitions each residue profile into B strictly
+increasing subsequences. Any nonincreasing subsequence uses each color once. -/
+def HasCover (s L B : ℕ) : Prop :=
+  ∀ r : Fin L, ∃ color : Fin (width s L) → Fin B, ∀ i j, i < j → color i = color j →
+    profile s r.val i.val < profile s r.val j.val
+
+/-- A finite increasing-subsequence coloring certificate gives an upper bound
+for all interval lengths and all incidence values simultaneously. -/
+theorem bound_of_cover {s L B : ℕ} (hs : 0 < s) (hL : 0 < L)
+    (dvd : ∀ b, s ≤ b → b ≤ 2*s → b ∣ L) (cover : HasCover s L B) (N v : ℕ) :
+    ((range (N+1)).filter fun x => count (2*s) N x = v).card ≤ 2*B := by
+  apply mirror_card
+  let H := (range (N/2+1)).filter fun x => count (2*s) N x = v
+  change H.card ≤ B
+  by_cases hn : H.Nonempty
+  · let a := H.min' hn
+    let base := L*(a/L)
+    have base_le : base ≤ a := Nat.mul_div_le _ _
+    have ha := mem_filter.mp (H.min'_mem hn)
+    have info (y : H) : a ≤ y.val ∧ 2*y.val ≤ N ∧ count (2*s) N y.val = v := by
+      have h := mem_filter.mp y.property
+      have := mem_range.mp h.1
+      exact ⟨H.min'_le _ y.property, by omega, h.2⟩
+    have small (y : H) : y.val-base < width s L := by
+      obtain ⟨hay, hy, eq⟩ := info y
+      have quot := quotient_span hs hay hy (ha.2.trans eq.symm)
+      have upper : y.val < (a/s+s+1)*s := (Nat.div_lt_iff_lt_mul hs).mp (by omega)
+      have prod : (a/s+s+1)*s = a/s*s+s*(s+1) := by ring
+      have delta := Nat.div_mul_le_self a s
+      have modsum := Nat.mod_add_div a L
+      have modlt := Nat.mod_lt a hL
+      dsimp [base,width] at *
+      omega
+    let shift (y : H) : Fin (width s L) := ⟨y.val-base, small y⟩
+    let r : Fin L := ⟨N%L, Nat.mod_lt _ hL⟩
+    obtain ⟨color, valid⟩ := cover r
+    have reduce (y : H) : profile s N y.val =
+        profile s r.val (shift y).val + ↑(base/s) := by
+      have := profile_reduce dvd N (y.val-base) (a/L)
+      have e : L*(a/L)+(y.val-base) = y.val := by
+        have := (info y).1
+        change base + (y.val-base) = y.val
+        omega
+      simpa only [e] using this
+    have diff (x y : H) (lt : x.val < y.val) : color (shift x) ≠ color (shift y) := by
+      intro same
+      have ix := info x
+      have iy := info y
+      have lt' : shift x < shift y := by change x.val-base < y.val-base; omega
+      have inc := valid _ _ lt' same
+      have dec := profile_antitone_on_fiber hs lt.le iy.2.1 (ix.2.2.trans iy.2.2.symm)
+      rw [reduce x, reduce y] at dec
+      omega
+    have inj : Function.Injective (fun y : H => color (shift y)) := by
+      intro x y eq
+      rcases lt_trichotomy x.val y.val with lt | e | gt
+      · exact False.elim (diff x y lt eq)
+      · exact Subtype.ext e
+      · exact False.elim (diff y x gt eq.symm)
+    simpa using Fintype.card_le_of_injective _ inj
+  · simp [Finset.not_nonempty_iff_eq_empty.mp hn]
+
+
+private theorem lower_witness {s N v B : ℕ} (S : Finset ℕ) (hc : S.card = B)
+    (check : ∀ x ∈ S, x ≤ N ∧ count (2*s) N x = v) :
+    B ≤ ((range (N+1)).filter fun x => count (2*s) N x = v).card := by
+  rw [← hc]
+  apply card_le_card
+  intro x hx
+  obtain ⟨hn, eq⟩ := check x hx
+  exact mem_filter.mpr ⟨mem_range.mpr (by omega),eq⟩
+
+/-- An interval and incidence value attaining multiplicity 4 for length 3. -/
+theorem witness_3 :
+    4 ≤ ((range (4+1)).filter fun x => count 2 4 x = 2).card := by
+  exact lower_witness (s := 1)
+    {0, 1, 3, 4} (by decide +kernel) (by decide +kernel)
+
+/-- An interval and incidence value attaining multiplicity 8 for length 5. -/
+theorem witness_5 :
+    8 ≤ ((range (17+1)).filter fun x => count 4 17 x = 11).card := by
+  exact lower_witness (s := 2)
+    {4, 5, 6, 7, 10, 11, 12, 13} (by decide +kernel) (by decide +kernel)
+
+/-- An interval and incidence value attaining multiplicity 14 for length 7. -/
+theorem witness_7 :
+    14 ≤ ((range (177+1)).filter fun x => count 6 177 x = 132).card := by
+  exact lower_witness (s := 3)
+    {72, 75, 76, 77, 78, 79, 83, 94, 98, 99,
+      100, 101, 102, 105} (by decide +kernel) (by decide +kernel)
+
+/-- An interval and incidence value attaining multiplicity 20 for length 9. -/
+theorem witness_9 :
+    20 ≤ ((range (1401+1)).filter fun x => count 8 1401 x = 1033).card := by
+  exact lower_witness (s := 4)
+    {585, 588, 589, 590, 591, 592, 593, 594, 598, 599,
+      802, 803, 807, 808, 809, 810, 811, 812, 813, 816} (by decide +kernel) (by decide +kernel)
+
+/-- An interval and incidence value attaining multiplicity 26 for length 11. -/
+theorem witness_11 :
+    26 ≤ ((range (10208+1)).filter fun x => count 10 10208 x = 7477).card := by
+  exact lower_witness (s := 5)
+    {4446, 4447, 4448, 4452, 4453, 4454, 4455, 4457, 4458, 4459,
+      4462, 4463, 4469, 5739, 5745, 5746, 5749, 5750, 5751, 5753,
+      5754, 5755, 5756, 5760, 5761, 5762} (by decide +kernel) (by decide +kernel)
+
+/-- An interval and incidence value attaining multiplicity 38 for length 13. -/
+theorem witness_13 :
+    38 ≤ ((range (142027+1)).filter fun x => count 12 142027 x = 102885).card := by
+  exact lower_witness (s := 6)
+    {60690, 60691, 60697, 60698, 60699, 60700, 60701, 60702, 60703, 60704,
+      60705, 60706, 60707, 60708, 60709, 60716, 60717, 60718, 60719, 81308,
+      81309, 81310, 81311, 81318, 81319, 81320, 81321, 81322, 81323, 81324,
+      81325, 81326, 81327, 81328, 81329, 81330, 81336, 81337} (by decide +kernel) (by decide +kernel)
+
+
+/-- Process the profile from left to right. Each position receives the first color
+whose previous value is strictly smaller. -/
+def scan {B : ℕ} (f : ℕ → ℤ) (start : ℕ) (n : ℕ) (last : Vector ℤ B) : Bool :=
+  match n with
+  | 0 => true
+  | n+1 =>
+    match (List.finRange B).find? (fun c => decide (last[c.val] < f start)) with
+    | none => false
+    | some c => scan f (start+1) n (last.set c.val (f start) c.isLt)
+
+/-- A successful scan certifies an increasing-subsequence partition. -/
+private theorem scan_sound {B : ℕ} (f : ℕ → ℤ) (n start : ℕ) (last : Vector ℤ B)
+    (ok : scan f start n last = true) :
+    ∃ color : Fin n → Fin B,
+      (∀ i, last[(color i).val] < f (start+i.val)) ∧
+      ∀ i j, i < j → color i = color j → f (start+i.val) < f (start+j.val) := by
+  induction n generalizing start last with
+  | zero =>
+    refine ⟨Fin.elim0, fun i => i.elim0, fun i => i.elim0⟩
+  | succ n ih =>
+    unfold scan at ok
+    split at ok
+    · contradiction
+    rename_i c found
+    have valid : last[c.val] < f start := of_decide_eq_true (List.find?_some (p := fun i : Fin B => decide (last[i.val] < f start)) found)
+    obtain ⟨tail, hlast, horder⟩ := ih (start+1) _ ok
+    refine ⟨Fin.cases c tail, ?_, ?_⟩
+    · intro i
+      refine Fin.cases ?_ (fun j => ?_) i
+      · simpa using valid
+      · have hj := hlast j
+        have goal : last[(tail j).val] < f (start+1+j.val) := by
+          by_cases same : c.val = (tail j).val
+          · have e : tail j = c := Fin.ext same.symm
+            simp only [Vector.getElem_set, if_pos same] at hj
+            simpa [e] using valid.trans hj
+          · simpa [Vector.getElem_set_ne, same] using hj
+        simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using goal
+    · intro i j
+      refine Fin.cases ?_ (fun a => ?_) i
+      · refine Fin.cases (by simp) (fun b => ?_) j
+        intro _ eq
+        change c = tail b at eq
+        have hb := hlast b
+        simp only [Vector.getElem_set, if_pos (congrArg Fin.val eq)] at hb
+        simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hb
+      · refine Fin.cases (by simp) (fun b => ?_) j
+        intro lt eq
+        have h := horder a b (by simpa using lt) eq
+        simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using h
+
+
+/-- Executable check of one of the finitely many residues. -/
+def verifyResidue (s L B r : ℕ) : Bool :=
+  scan (profile s r) 0 (width s L) (Vector.replicate B (-(s : ℤ)-1))
+
+theorem cover_of_scan {s L B : ℕ} (ok : ∀ r : Fin L, verifyResidue s L B r.val = true) :
+    HasCover s L B := by
+  intro r
+  obtain ⟨color, _, order⟩ := scan_sound (profile s r.val) (width s L) 0 _ (ok r)
+  exact ⟨color, by simpa using order⟩
+
+private theorem small_upper (s L B : ℕ) (hs : 0 < s) (hL : 0 < L)
+    (dvd : ∀ b, s ≤ b → b ≤ 2*s → b ∣ L)
+    (ok : ∀ r : Fin L, verifyResidue s L B r.val = true) (N v : ℕ) :
+    ((range (N+1)).filter fun x => count (2*s) N x = v).card ≤ 2*B :=
+  bound_of_cover hs hL dvd (cover_of_scan ok) N v
+
+/-- Sharp uniform bound for length three, attained by witness_3. -/
+theorem exact_upper_3 (N v : ℕ) :
+    ((range (N+1)).filter fun x => count 2 N x = v).card ≤ 4 := by
+  exact odd_fiber_bound 1 N v (by decide)
+
+/-- Sharp uniform bound for length five, attained by witness_5. -/
+theorem exact_upper_5 (N v : ℕ) :
+    ((range (N+1)).filter fun x => count 4 N x = v).card ≤ 8 := by
+  apply small_upper 2 12 4 (by decide) (by decide) _ _ N v
+  · intro b hb hb'; interval_cases b <;> decide
+  · decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+/-- Sharp uniform bound for length seven, attained by witness_7. -/
+theorem exact_upper_7 (N v : ℕ) :
+    ((range (N+1)).filter fun x => count 6 N x = v).card ≤ 14 := by
+  apply small_upper 3 60 7 (by decide) (by decide) _ _ N v
+  · intro b hb hb'; interval_cases b <;> decide
+  · decide +kernel
 
 end APIncidence
