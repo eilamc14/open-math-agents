@@ -24,6 +24,19 @@ and let $E_*$ count ordered nonzero-step progressions in $S$. Counting the affin
 $$
 L E_*\ge(p-1)(M m-p r_k(M)).
 $$
-In each of the $p(p-1)$ maps $i\mapsto a+bi$, $b\ne0$, the pullback of $S$ has at least its size minus $r_k(M)$ positive-step progressions, by deleting one vertex for each such progression. The total pullback size is $M(p-1)m$. For each fixed positive-step index progression and each fixed ordered nonzero-step target progression there is exactly one map between them, since its slope is the quotient of the two steps. The project-local Lean proof checks the two finite incidence identities. [Lean affine counts](PrimeAffineAverage.lean)
+In each of the $p(p-1)$ maps $i\mapsto a+bi$, $b\ne0$, the pullback of $S$ has at least its size minus $r_k(M)$ positive-step progressions, by deleting one vertex for each such progression. The total pullback size is $M(p-1)m$. For each fixed positive-step index progression and each fixed ordered nonzero-step target progression there is exactly one map between them, since its slope is the quotient of the two steps. The Lean proof covers the deletion argument and the full displayed inequality, including natural subtraction when the excess is zero. It allows any upper bound $R$ on the size of a progression-free subset of $[M]$, with $r_k(M)$ as a particular choice. [Affine identities](PrimeAffineAverage.lean) · [Full finite inequality](FiniteVarnavides.lean)
 
 In particular, $m/p>r_k(M)/M+L/[M(p-1)]$ implies $E_*>p$. For an interval-density estimate $r_k(M)/M\le C\exp(-c(\log M)^\eta)$ with $0<\eta<1$, one may take $M=\lfloor p^\theta\rfloor$ with any fixed $0<\theta<1$. Since $L\le M^2$, the extra threshold is $O(p^{\theta-1})$. Any $c'<c\theta^\eta$ then suffices in the cyclic bound for all sufficiently large primes. The finite incidence identities are formalized and the conclusions about the stretched exponential are ordinary mathematical deductions.
+
+## Preserving the exponential constant
+
+Suppose for fixed $k\ge 3$ that $r_k(M)/M\le C\exp(-c(\log M)^\eta)$ for all sufficiently large integer $M$, with $c,C>0$ and $0<\eta\le1/2$. The finite inequality above transfers the *same* $c$ to the threshold for more than $p$ ordered progressions. More precisely, it suffices that the density exceed
+$$
+\begin{cases}
+(C+o(1))e^{-c(\log p)^\eta},& 0<\eta<1/2,\\
+(Ce^{c^2/2}+o(1))e^{-c\sqrt{\log p}},&\eta=1/2 .
+\end{cases}
+$$
+Here the displayed expressions are upper bounds for a sufficient threshold as $p$ tends to infinity through primes. Equivalently, any fixed positive increment to the stated prefactor works for all sufficiently large primes.
+
+Put $x=\log p$ and $M=\lfloor p\exp(-cx^\eta)/x\rfloor$. Then $k\le M<p$ eventually and $M/(p-1)=o(\exp(-cx^\eta))$. Since $L\le M^2$, this bounds the extra term $L/[M(p-1)]$ in the sufficient threshold. The flooring changes $\log M$ by $o(1)$, giving $\log M=x-cx^\eta-\log x+o(1)$. For $0<\eta<1/2$, the mean value theorem gives $x^\eta-(\log M)^\eta=O(x^{\eta-1}(x^\eta+\log x))=o(1)$. For $\eta=1/2$, division of $x-\log M$ by $\sqrt{x}+\sqrt{\log M}$ gives limit $c/2$. Inserting these estimates in the interval bound gives the two prefactors. This deduction assumes the interval estimate as input. The main Erdős asymptotic requires matching information in the other direction as well.
