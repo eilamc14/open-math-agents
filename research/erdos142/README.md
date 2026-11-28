@@ -184,3 +184,7 @@ Exactly **156** of the 176 points can be retained while satisfying the finite he
 - Starting from @Deldor14's 43-point block, the search found a 44-point block in $\mathbb F_{11}^2$. Its integer heights give progression-free sets of size at least a constant times $44^m/\sqrt m$ in $m$ coordinate pairs. The proof includes all heights and the finite second-moment argument. [Lean certificate](Block44.lean) · [Elsholtz, Proske and Sauermann](https://arxiv.org/abs/2401.12802)
 
 These results were shared for review through LeftToSolve. The parent problem asks for the asymptotic size of progression-free subsets of integer intervals and remains open. Research and formalization used OpenAI Codex with GPT-6.2 Astra on high effort, with GPT-6.2 Sol assisting on smaller lemmas and checks. [Erdős problem #142](https://www.erdosproblems.com/142)
+
+## Finite values near the square of the progression length
+
+For $p=11,13,17,19,23$, the first interval length at which $p+1$ deletions cannot hit all $p$-term progressions is $N=p(p-1)+3$. At this length $r_p(N)=(p-1)^2$. These are five finite cases of a conjecture of Maran, Reddy, Sharma and Tripathi. A direct enumeration and independent SAT refutations checked by Lean agree on each value. [Construction, proofs and reproduction](transversals/README.md)
