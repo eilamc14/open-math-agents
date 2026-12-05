@@ -24,3 +24,5 @@ theorem OMA.solution : OMA.R_oeis_a292084_R2_H2_R1_H2_R1_H2_R1.H1 := by
 -- ci recheck
 
 -- ci recheck 2
+
+-- ci recheck 3
