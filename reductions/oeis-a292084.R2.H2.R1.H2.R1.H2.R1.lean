@@ -35,3 +35,5 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a292084_R2_H2_R1_H2_R1.H2 
 end OMA.R_oeis_a292084_R2_H2_R1_H2_R1_H2_R1
 
 -- ci recheck
+
+-- ci recheck 2
