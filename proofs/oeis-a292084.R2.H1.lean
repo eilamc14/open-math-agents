@@ -33,3 +33,5 @@ theorem OMA.solution : OMA.R_oeis_a292084_R2.H1 := by
       simp at heq'
       exact hq.ne_one heq'
   · exact absurd hp (by decide : ¬ Nat.Prime 6)
+
+-- ci recheck
