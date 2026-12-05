@@ -21,3 +21,5 @@ theorem OMA.solution : OMA.R_oeis_a292084_R2_H2_R1_H2_R1_H2_R1.H3 := by
       zify [h7, h5, hn4]
       nlinarith
     exact this
+
+-- ci recheck
