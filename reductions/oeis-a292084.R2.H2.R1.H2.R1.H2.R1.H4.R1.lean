@@ -38,3 +38,5 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a292084_R2_H2_R1_H2_R1_H2_
       · exact h4 n hn a b c d e h17 h19 h23
 
 end OMA.R_oeis_a292084_R2_H2_R1_H2_R1_H2_R1_H4_R1
+
+-- ci recheck
