@@ -21,3 +21,5 @@ theorem main : H1 → H2 → OMA.R_oeis_a292084_R2_H2_R1.H2 := by
   · exact h2 n hn h3 h
 
 end OMA.R_oeis_a292084_R2_H2_R1_H2_R1
+
+-- ci recheck
